@@ -31,11 +31,27 @@ In the Lambwath vs Pelican app, open Settings and enter:
 
 Save the settings. The app will publish the current state and future changes.
 
+## Host the TV viewer with Cloudflare Pages
+
+Cloudflare Pages supports private GitHub repositories. To publish only the TV screen (and not the scoring app or other repository files):
+
+1. In Cloudflare, open **Workers & Pages** and create a **Pages** application using **Import an existing Git repository**.
+2. Authorize the Cloudflare Pages GitHub app for the `Gilly-Glitch/L-vP` repository if prompted.
+3. Select the `feature/tv-live-display` branch as the production branch. This keeps the live `main` branch untouched.
+4. Use these build settings:
+   - Framework preset: **None**
+   - Build command: `mkdir -p dist && cp tv.html dist/tv.html`
+   - Build output directory: `dist`
+   - Root directory: `/` (repository root)
+5. Save and deploy. The generated Pages address will host the viewer at `/tv.html`.
+
+The build copies only `tv.html` into the published `dist` folder; the rest of the repository is not included in the Pages site.
+
 ## Open the TV viewer
 
-Host `tv.html` on a static HTTPS host, then open it on the TV browser using:
+On the TV browser, open:
 
-`https://YOUR-HOST/tv.html?api=https://YOUR-WORKER.workers.dev&room=lambwath-vs-pelican`
+`https://YOUR-PAGES-SITE.pages.dev/tv.html?api=https://YOUR-WORKER.workers.dev&room=lambwath-vs-pelican`
 
 The TV does not need the publish token. It only reads the latest room snapshot. Keep the token private; it protects publishing, not public viewing of the read-only display endpoint.
 
