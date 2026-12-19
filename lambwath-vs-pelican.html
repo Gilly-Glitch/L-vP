@@ -2823,6 +2823,7 @@
 
       updatePlayUI();
       if (typeof updateScoreModeUI === 'function') updateScoreModeUI();
+      saveState(); // Publish the initial match state to the TV immediately.
       setTimeout(function(){ if (typeof speakGameOn === "function") speakGameOn(); }, 450);
     }
 
