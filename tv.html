@@ -36,7 +36,7 @@ function render(data){
  const winner=document.getElementById("winnerBanner");winner.hidden=!m.winner;winner.classList.toggle("winner",!!m.winner);winner.textContent=m.winner?m.winner+" WINS!":"";
  const updatedAt=Number(data.updatedAt||Date.now());const delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"● ")+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
 }
-async function poll(){if(!endpoint){statusEl.textContent="Display setup required · waiting for sync connection";return}try{const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.textContent="Reconnecting to live scoreboard…"}}
-poll();setInterval(poll,2000);
+async function poll(){try{if(!endpoint){statusEl.classList.remove("delayed");statusEl.textContent="Display setup required · waiting for sync connection";return}const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.classList.add("delayed");statusEl.textContent="⚠ SIGNAL DELAYED · Reconnecting to live scoreboard…"}finally{setTimeout(poll,2000)}}
+poll();
 </script>
 </body></html>
