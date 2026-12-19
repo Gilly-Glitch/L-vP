@@ -2337,6 +2337,7 @@
               lambPlayer: g.sides[0] ? g.sides[0].name : "",
               pelPlayer: g.sides[1] ? g.sides[1].name : "",
               currentPlayer: g.sides[g.currentSide] && !g.over ? g.sides[g.currentSide].name : "",
+              turnType: state.appMode === "singles" ? "player" : "side",
               winner: g.over ? (g.history.slice().reverse().find(entry => entry.type === "win") || {}).side || "" : "",
               completed: !!g.over
             }
