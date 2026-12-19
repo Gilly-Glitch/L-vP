@@ -6,9 +6,11 @@ The phone/tablet remains the scoring controller. The TV opens `tv.html` as a sep
 
 - Full-screen branded welcome screen between matches.
 - Large live scores, team names, match/leg details and player names.
-- Current thrower indicator.
+- Accurate turn indicator: Singles identifies the player; Doubles and team modes identify the side/team whose turn it is, without guessing an individual thrower.
 - Scoring page publishes after state saves, including score corrections/undo.
 - Publishing is optional; local scoring and match history continue if sync is unavailable.
+- Match-complete winner display and score-change animations.
+- The existing scoring-device voice announcements remain separate from the TV viewer; a more natural TV commentary voice is a later enhancement to assess for browser/device support and cost.
 
 ## Cloudflare deployment
 
