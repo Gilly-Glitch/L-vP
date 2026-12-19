@@ -2315,6 +2315,32 @@
 
     // Optional second-screen live sync. Configure URL and token in Settings.
     let displayPublishTimer = null;
+    let displayPublishInFlight = false;
+    let displayPublishPending = null;
+
+    // Keep writes in order so a slower older request can never overwrite a newer score.
+    async function flushDisplayPublish() {
+      if (displayPublishInFlight || !displayPublishPending) return;
+      displayPublishInFlight = true;
+      try {
+        while (displayPublishPending) {
+          const next = displayPublishPending;
+          displayPublishPending = null;
+          try {
+            const response = await fetch(next.endpoint + "/publish?room=lambwath-vs-pelican", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + next.token },
+              body: JSON.stringify(next.payload)
+            });
+            if (!response.ok) console.warn("TV display sync rejected:", response.status);
+          } catch (err) { console.warn("TV display sync unavailable:", err); }
+        }
+      } finally {
+        displayPublishInFlight = false;
+        if (displayPublishPending) flushDisplayPublish();
+      }
+    }
+
     function publishLiveDisplay() {
       try {
         let endpoint = (localStorage.getItem("lvp_sync_endpoint") || "").trim();
@@ -2322,7 +2348,7 @@
         while (endpoint.endsWith("/")) endpoint = endpoint.slice(0, -1);
         if (!endpoint || !token) return;
         clearTimeout(displayPublishTimer);
-        displayPublishTimer = setTimeout(async () => {
+        displayPublishTimer = setTimeout(() => {
           const g = state.game;
           const match = g && state.matches.find(x => x.id === g.matchId);
           const payload = g && match ? {
@@ -2342,14 +2368,8 @@
               completed: !!g.over
             }
           } : { live: false, teamNames: { lamb: teamLamb(), pel: teamPel() } };
-          try {
-            const response = await fetch(endpoint + "/publish?room=lambwath-vs-pelican", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-              body: JSON.stringify(payload)
-            });
-            if (!response.ok) console.warn("TV display sync rejected:", response.status);
-          } catch (err) { console.warn("TV display sync unavailable:", err); }
+          displayPublishPending = { endpoint, token, payload };
+          flushDisplayPublish();
         }, 250);
       } catch (err) { console.warn("TV display sync error:", err); }
     }
