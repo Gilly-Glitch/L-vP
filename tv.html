@@ -31,7 +31,8 @@ function render(data){
  document.getElementById("lambPlayer").textContent=m.lambPlayer||m.currentLambPlayer||"";document.getElementById("pelPlayer").textContent=m.pelPlayer||m.currentPelPlayer||"";
  document.getElementById("legInfo").textContent=[m.round?"Round "+m.round:"",m.leg?"Leg "+m.leg:""].filter(Boolean).join(" · ");
  const turn=document.getElementById("currentTurn");turn.hidden=!m.currentPlayer;turn.textContent=m.currentPlayer?"\u25cf  Throwing now: "+m.currentPlayer:"";
- statusEl.innerHTML="<span class=\\"liveDot\\"></span>LIVE SCOREBOARD · Updated "+new Date(data.updatedAt||Date.now()).toLocaleTimeString();
+ const winner=document.getElementById("winnerBanner");winner.hidden=!m.winner;winner.textContent=m.winner?m.winner+" WINS!":"";
+ statusEl.innerHTML='<span class="liveDot"></span>'+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+' · Updated '+new Date(data.updatedAt||Date.now()).toLocaleTimeString();
 }
 async function poll(){if(!endpoint){statusEl.textContent="Display setup required · waiting for sync connection";return}try{const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.textContent="Reconnecting to live scoreboard…"}}
 poll();setInterval(poll,2000);
