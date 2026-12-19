@@ -10,8 +10,8 @@ The phone/tablet remains the scoring controller. The TV opens `tv.html` as a sep
 - Scoring page publishes after state saves, including score corrections/undo.
 - Publishing is optional; local scoring and match history continue if sync is unavailable.
 - Match-complete winner display and score-change animations.
+- Optional TV darts caller using the browser's built-in speech engine: game-on, scoring calls, 180s and game-shot announcements. It costs nothing and uses no external voice service.
 - TV warns when the last published snapshot is more than 15 seconds old, so a frozen score is not mistaken for a live signal.
-- The existing scoring-device voice announcements remain separate from the TV viewer; a more natural TV commentary voice is a later enhancement to assess for browser/device support and cost.
 
 ## Cloudflare deployment
 
@@ -54,6 +54,10 @@ On the TV browser, open:
 `https://YOUR-PAGES-SITE.pages.dev/tv.html?api=https://YOUR-WORKER.workers.dev&room=lambwath-vs-pelican`
 
 The TV does not need the publish token. It only reads the latest room snapshot. Keep the token private; it protects publishing, not public viewing of the read-only display endpoint.
+
+## TV caller voice
+
+On the TV, select **Enable caller** once using the remote. The viewer then uses the best available English/UK voice supplied by that browser or device and announces scoring changes, 180s and game shots. Select the button again to mute. This is built into the browser and does not use a paid AI voice API or create a usage charge. Voice quality and availability depend on the TV browser's installed voices; test it on the actual TV before relying on it.
 
 ## Cost and current test status
 
