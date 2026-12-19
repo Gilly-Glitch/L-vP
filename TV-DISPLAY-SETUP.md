@@ -1,14 +1,41 @@
-# Lambwath vs Pelican — TV live display (feature branch)
+# Lambwath vs Pelican — TV live display
 
-This branch adds a separate full-screen TV viewer and a small Cloudflare Worker relay. The scoring device remains the controller; the TV polls the relay and does not need to share local storage or Wi-Fi with it.
+The phone/tablet remains the scoring controller. The TV opens `tv.html` as a separate viewer and receives score updates through a small Cloudflare Worker relay. Devices may be on different Wi-Fi networks, provided both have internet access.
 
-## Cloudflare setup (free-tier services where available)
-1. Create a Cloudflare Worker and deploy `cloudflare/worker.js`.
-2. Create a Workers KV namespace named `LVP_STATE` and bind it to the Worker using that exact variable name.
-3. Add a Worker secret named `PUBLISH_TOKEN` (a long random value).
-4. Note the Worker URL. The viewer URL will be the GitHub Pages URL for `tv.html`, with `?api=https://YOUR-WORKER.workers.dev&room=lambwath-vs-pelican`.
+## What is implemented
 
-The relay keeps only the latest display snapshot per room and expires it after 24 hours. GET is read-only; POST requires the secret. Do not share the publish token with the TV.
+- Full-screen branded welcome screen between matches.
+- Large live scores, team names, match/leg details and player names.
+- Current thrower indicator.
+- Scoring page publishes after state saves, including score corrections/undo.
+- Publishing is optional; local scoring and match history continue if sync is unavailable.
 
-## Current status
-The viewer and relay are the first implementation layer. The scoring page still needs its publisher hook connected to the relay before scores will appear on a second device. Until that is added and the Worker is deployed, the viewer is a visual shell only. Existing local scoring and history remain untouched.
+## Cloudflare deployment
+
+1. In Cloudflare, create a Workers KV namespace named `LVP_STATE`.
+2. Copy its namespace ID into the `id` field in `wrangler.toml`.
+3. Install Wrangler and log in: `npm install -g wrangler`, then `wrangler login`.
+4. From the repository root, set a long random secret: `wrangler secret put PUBLISH_TOKEN`.
+5. Deploy: `wrangler deploy`.
+
+The Worker URL will be shown after deployment. The KV binding name must remain exactly `LVP_STATE`.
+
+## Connect the scoring device
+
+In the Lambwath vs Pelican app, open Settings and enter:
+- **Cloudflare Worker URL:** the deployed Worker URL (for example, `https://lambwath-vs-pelican-display.<account>.workers.dev`).
+- **Publish token:** the exact value used for `PUBLISH_TOKEN`.
+
+Save the settings. The app will publish the current state and future changes.
+
+## Open the TV viewer
+
+Host `tv.html` on a static HTTPS host, then open it on the TV browser using:
+
+`https://YOUR-HOST/tv.html?api=https://YOUR-WORKER.workers.dev&room=lambwath-vs-pelican`
+
+The TV does not need the publish token. It only reads the latest room snapshot. Keep the token private; it protects publishing, not public viewing of the read-only display endpoint.
+
+## Cost and current test status
+
+This design uses Cloudflare Workers and KV, which have free allowances but are subject to Cloudflare's current limits and pricing. It is not yet confirmed end-to-end: the Worker still needs to be deployed and the phone-to-TV connection tested. No production app branch has been changed.
