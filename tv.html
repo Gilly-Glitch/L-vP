@@ -25,7 +25,7 @@ function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remai
 const previousScores={lamb:null,pel:null};
 function setScore(id,key,value){const el=document.getElementById(id);const next=String(value);if(previousScores[key]!==null&&previousScores[key]!==next){el.classList.remove("changed");void el.offsetWidth;el.classList.add("changed")}previousScores[key]=next;el.textContent=next}
 function render(data){
- if(!data||!data.live){document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
+ if(!data||!data.live){document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
  const m=data.match||data.game||data;document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";
  document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
