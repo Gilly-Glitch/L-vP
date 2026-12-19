@@ -10,6 +10,7 @@ The phone/tablet remains the scoring controller. The TV opens `tv.html` as a sep
 - Scoring page publishes after state saves, including score corrections/undo.
 - Publishing is optional; local scoring and match history continue if sync is unavailable.
 - Match-complete winner display and score-change animations.
+- TV warns when the last published snapshot is more than 15 seconds old, so a frozen score is not mistaken for a live signal.
 - The existing scoring-device voice announcements remain separate from the TV viewer; a more natural TV commentary voice is a later enhancement to assess for browser/device support and cost.
 
 ## Cloudflare deployment
