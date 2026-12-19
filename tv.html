@@ -16,7 +16,8 @@
     <div class="players"><div id="lambPlayer"></div><div id="pelPlayer"></div></div><div class="leg" id="legInfo"></div><div class="turn" id="currentTurn" hidden></div><div class="match" id="winnerBanner" hidden></div>
   </section>
 </div>
-<button class="voiceBtn" id="voiceBtn" type="button" aria-pressed="false">🔊 Enable caller</button>\n<div class="status" id="status">Waiting for the next match…</div>
+<button class="voiceBtn" id="voiceBtn" type="button" aria-pressed="false">🔊 Enable caller</button>
+<div class="status" id="status">Waiting for the next match…</div>
 <script>
 const params=new URLSearchParams(location.search), room=params.get("room")||"lambwath-vs-pelican";
 const endpoint=params.get("api")||"";
@@ -52,7 +53,8 @@ voiceBtn.addEventListener("click",()=>{
 if("speechSynthesis"in window){chooseCallerVoice();window.speechSynthesis.onvoiceschanged=()=>{callerVoice=chooseCallerVoice()}}
 function announceSnapshot(m){
  const next={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:m.winner||"",player:m.currentPlayer||""};
- if(previousSnapshot){
+ if(!previousSnapshot){callDarts("Game on!","normal")}
+ else {
   if(next.winner&&next.winner!==previousSnapshot.winner){callDarts("Game shot! "+next.winner+" wins!","win")}
   else {
    const lambDelta=previousSnapshot.lamb-next.lamb,pelDelta=previousSnapshot.pel-next.pel;
@@ -70,7 +72,7 @@ function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remai
 const previousScores={lamb:null,pel:null};
 function setScore(id,key,value){const el=document.getElementById(id);const next=String(value);if(previousScores[key]!==null&&previousScores[key]!==next){el.classList.remove("changed");void el.offsetWidth;el.classList.add("changed")}previousScores[key]=next;el.textContent=next}
 function render(data){
- if(!data||!data.live){document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
+ if(!data||!data.live){previousSnapshot=null;document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
  const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";
  document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
