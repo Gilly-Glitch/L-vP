@@ -4205,7 +4205,7 @@ function dartsUsedThisTurn() {
           if (endpoint) localStorage.setItem("lvp_sync_endpoint", endpoint); else localStorage.removeItem("lvp_sync_endpoint");
           if (token) localStorage.setItem("lvp_sync_token", token); else localStorage.removeItem("lvp_sync_token");
           publishLiveDisplay();
-          alert(endpoint && token ? "TV connection saved. The current score has been sent." : "TV connection cleared.");
+          alert(endpoint && token ? "TV connection saved. Sync will start automatically when a match is active." : "TV connection cleared.");
         } catch (e) { alert("Could not save TV connection on this device."); }
       });
 
