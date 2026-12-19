@@ -27,7 +27,7 @@ export default {
     }
 
     if (url.pathname === "/publish" && request.method === "POST") {
-      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.PUBLISH_TOKEN || token !== env.PUBLISH_TOKEN) {
         return Response.json({ error: "unauthorised" }, { status: 401, headers: cors });
       }
