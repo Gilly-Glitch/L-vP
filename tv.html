@@ -50,7 +50,7 @@ voiceBtn.addEventListener("click",()=>{
  if(callerEnabled){callerVoice=chooseCallerVoice();callDarts("Game on!","normal")}
  else window.speechSynthesis.cancel();
 });
-if("speechSynthesis"in window){chooseCallerVoice();window.speechSynthesis.onvoiceschanged=()=>{callerVoice=chooseCallerVoice()}}
+if("speechSynthesis"in window){chooseCallerVoice();window.speechSynthesis.onvoiceschanged=()=>{callerVoice=chooseCallerVoice()}}else{voiceBtn.textContent="Caller unavailable on this device";voiceBtn.disabled=true;voiceBtn.setAttribute("aria-pressed","false")}
 function announceSnapshot(m){
  const next={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:m.winner||"",player:m.currentPlayer||""};
  if(!previousSnapshot){callDarts("Game on!","normal")}
