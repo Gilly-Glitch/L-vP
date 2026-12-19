@@ -32,7 +32,7 @@ function render(data){
  setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
  document.getElementById("lambPlayer").textContent=m.lambPlayer||m.currentLambPlayer||"";document.getElementById("pelPlayer").textContent=m.pelPlayer||m.currentPelPlayer||"";
  document.getElementById("legInfo").textContent=[m.round?"Round "+m.round:"",m.leg?"Leg "+m.leg:""].filter(Boolean).join(" · ");
- const turn=document.getElementById("currentTurn");turn.hidden=!m.currentPlayer;turn.textContent=m.currentPlayer?"\u25cf  Throwing now: "+m.currentPlayer:"";
+ const turn=document.getElementById("currentTurn");turn.hidden=!m.currentPlayer;turn.textContent=m.currentPlayer?(m.turnType==="player"?"\u25cf  Throwing now: ":"\u25cf  Team turn: ")+m.currentPlayer:"";
  const winner=document.getElementById("winnerBanner");winner.hidden=!m.winner;winner.classList.toggle("winner",!!m.winner);winner.textContent=m.winner?m.winner+" WINS!":"";
  statusEl.innerHTML='<span class="liveDot"></span>'+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+' · Updated '+new Date(data.updatedAt||Date.now()).toLocaleTimeString();
 }
