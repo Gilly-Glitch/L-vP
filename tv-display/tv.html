@@ -65,13 +65,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
     <div class="players"><div id="lambPlayer"></div><div id="pelPlayer"></div></div>
     <div class="leg" id="legInfo"></div>
     <div class="turn" id="currentTurn" hidden></div>
-    <aside class="matchTotals" id="matchTotals" hidden aria-live="polite">
-      <div class="totalsTitle" id="totalsTitle">Match totals</div>
-      <div class="totalRow lamb"><span class="totalName" id="lambTotalName">Lambwath</span><span class="totalValue" id="lambTotalValue">0</span></div>
-      <div class="totalRow pel"><span class="totalName" id="pelTotalName">Pelican</span><span class="totalValue" id="pelTotalValue">0</span></div>
-    </aside>
     <div class="winner" id="winnerBanner" hidden></div>
   </section>
+  <aside class="matchTotals" id="matchTotals" hidden aria-live="polite">
+    <div class="totalsTitle" id="totalsTitle">Match totals</div>
+    <div class="totalRow lamb"><span class="totalName" id="lambTotalName">Lambwath</span><span class="totalValue" id="lambTotalValue">0</span></div>
+    <div class="totalRow pel"><span class="totalName" id="pelTotalName">Pelican</span><span class="totalValue" id="pelTotalValue">0</span></div>
+  </aside>
 </div>
 <button class="voiceBtn" id="voiceBtn" type="button" aria-pressed="false">🔊 Enable caller</button>
 <button class="fullscreenBtn" id="fullscreenBtn" type="button">⛶ Full screen</button>
@@ -193,15 +193,26 @@ function announceSnapshot(m){
 function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remaining"]??match?.scores?.[side];return Number.isFinite(Number(v))?v:"—"}
 const previousScores={lamb:null,pel:null};
 function setScore(id,key,value){const el=document.getElementById(id);const next=String(value);if(previousScores[key]!==null&&previousScores[key]!==next){el.classList.remove("changed");void el.offsetWidth;el.classList.add("changed")}previousScores[key]=next;el.textContent=next}
+function renderTotals(data){
+ const t=data?.totals||data?.match;
+ if(!t)return;
+ const singles=t.appMode==="singles";
+ const totals=document.getElementById("matchTotals");totals.hidden=false;
+ document.getElementById("totalsTitle").textContent=singles?"Legs won":"Match totals";
+ document.getElementById("lambTotalName").textContent=singles?(t.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");
+ document.getElementById("pelTotalName").textContent=singles?(t.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
+ document.getElementById("lambTotalValue").textContent=String(singles?(t.lambLegsWon??0):(t.lambTotal??0));
+ document.getElementById("pelTotalValue").textContent=String(singles?(t.pelLegsWon??0):(t.pelTotal??0));
+}
 function render(data){
- if(!data||!data.live){previousSnapshot=null;document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
+ if(!data||!data.live){previousSnapshot=null;renderTotals(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
  const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";
+ renderTotals(data);
  document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
  setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
  document.getElementById("lambPlayer").textContent=m.lambPlayer||m.currentLambPlayer||"";document.getElementById("pelPlayer").textContent=m.pelPlayer||m.currentPelPlayer||"";
  document.getElementById("legInfo").textContent=[m.round?"Round "+m.round:"",m.leg?"Leg "+m.leg:""].filter(Boolean).join(" · ");
- const totals=document.getElementById("matchTotals");const singles=m.appMode==="singles";totals.hidden=false;document.getElementById("totalsTitle").textContent=singles?"Legs won":"Match totals";document.getElementById("lambTotalName").textContent=singles?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelTotalName").textContent=singles?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");document.getElementById("lambTotalValue").textContent=String(singles?(m.lambLegsWon??0):(m.lambTotal??0));document.getElementById("pelTotalValue").textContent=String(singles?(m.pelLegsWon??0):(m.pelTotal??0));
  const lambTeam=document.getElementById("lambTeam"),pelTeam=document.getElementById("pelTeam");
  const activeLamb=!!m.currentPlayer&&(m.currentPlayer===m.lambPlayer||m.currentPlayer===m.currentLambPlayer);
  const activePel=!!m.currentPlayer&&(m.currentPlayer===m.pelPlayer||m.currentPlayer===m.currentPelPlayer);
