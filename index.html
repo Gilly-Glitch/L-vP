@@ -2371,10 +2371,28 @@
         displayPublishTimer = setTimeout(() => {
           const g = state.game;
           const match = g && state.matches.find(x => x.id === g.matchId);
-          const payload = g && match ? {
-            live: true,
+          const totals = {
+            appMode: state.appMode,
+            lambTotal: state.matches.reduce((total, item) => {
+              if (item.status === "completed" && item.finalScores) return total + Math.max(0, Number(item.startScore || 0) - Number(item.finalScores.lamb || 0));
+              if (g && item.id === g.matchId) return total + Number(g.sides[0]?.pointsScored || 0);
+              return total;
+            }, 0),
+            pelTotal: state.matches.reduce((total, item) => {
+              if (item.status === "completed" && item.finalScores) return total + Math.max(0, Number(item.startScore || 0) - Number(item.finalScores.pel || 0));
+              if (g && item.id === g.matchId) return total + Number(g.sides[1]?.pointsScored || 0);
+              return total;
+            }, 0),
+            lambLegsWon: state.matches.filter(item => item.type === "singles" && item.status === "completed" && item.winner === "lamb").length,
+            pelLegsWon: state.matches.filter(item => item.type === "singles" && item.status === "completed" && item.winner === "pel").length,
+            lambPlayer: g?.sides[0]?.name || state.lambPlayers[0] || "Lambwath",
+            pelPlayer: g?.sides[1]?.name || state.pelPlayers[0] || "Pelican"
+          };
+          const payload = {
+            live: !!(g && match),
             teamNames: { lamb: teamLamb(), pel: teamPel() },
-            match: {
+            totals,
+            match: g && match ? {
               label: match.label || match.type || "Live Match",
               round: match.round || null,
               leg: state.singlesLeg || null,
@@ -2385,22 +2403,10 @@
               currentPlayer: g.sides[g.currentSide] && !g.over ? g.sides[g.currentSide].name : "",
               turnType: state.appMode === "singles" ? "player" : "side",
               appMode: state.appMode,
-              lambTotal: state.matches.reduce((total, item) => {
-                if (item.status === "completed" && item.finalScores) return total + Math.max(0, Number(item.startScore || 0) - Number(item.finalScores.lamb || 0));
-                if (item.id === g.matchId) return total + Number(g.sides[0]?.pointsScored || 0);
-                return total;
-              }, 0),
-              pelTotal: state.matches.reduce((total, item) => {
-                if (item.status === "completed" && item.finalScores) return total + Math.max(0, Number(item.startScore || 0) - Number(item.finalScores.pel || 0));
-                if (item.id === g.matchId) return total + Number(g.sides[1]?.pointsScored || 0);
-                return total;
-              }, 0),
-              lambLegsWon: state.matches.filter(item => item.type === "singles" && item.status === "completed" && item.winner === "lamb").length,
-              pelLegsWon: state.matches.filter(item => item.type === "singles" && item.status === "completed" && item.winner === "pel").length,
               winner: g.over ? (g.history.slice().reverse().find(entry => entry.type === "win") || {}).side || "" : "",
               completed: !!g.over
-            }
-          } : { live: false, teamNames: { lamb: teamLamb(), pel: teamPel() } };
+            } : null
+          };
           displayPublishPending = { endpoint, token, payload };
           flushDisplayPublish();
         }, 250);
