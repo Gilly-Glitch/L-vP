@@ -119,7 +119,7 @@ function updateCallerLabel(){
  voiceBtn.textContent=callerEnabled?(count?"🔊 Caller on · Tap to mute":"🔊 Caller on · Add clips"):"🔊 Enable caller";
 }
 function normaliseClipName(name){
- return name.toLowerCase().replace(/\\.(mp3|wav|ogg|m4a)$/i,"").replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-");
+ return name.toLowerCase().replace(/\.(mp3|wav|ogg|m4a)$/i,"").replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-");
 }
 voiceFilesBtn.addEventListener("click",()=>voiceFileInput.click());
 voiceFileInput.addEventListener("change",async()=>{
