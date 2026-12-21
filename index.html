@@ -1865,6 +1865,7 @@
       <input type="password" id="tvSyncToken" placeholder="Worker publish token" style="margin-bottom:8px;">
       <button class="btn btn-secondary btn-small" id="saveTvSyncBtn" style="width:100%;margin-bottom:8px;">Save TV connection</button>
       <p style="font-size:0.75rem;color:var(--muted);margin:-2px 0 10px;">Only the current match is sent. The TV viewer is read-only and needs internet access. Open tv.html on the TV using the viewer address supplied after deployment. Keep the publish token private.</p>
+      <p id="tvSyncStatus" role="status" style="font-size:0.78rem;margin:-2px 0 12px;color:var(--muted);">Not tested yet. Save the connection while a match is active to test publishing.</p>
       <div class="setting-row">
         <span>Neon glow theme</span>
         <button class="toggle" id="neonToggle" type="button" aria-label="Neon theme"></button>
@@ -2320,6 +2321,14 @@
     let displayPublishPending = null;
 
     // Keep writes in order so a slower older request can never overwrite a newer score.
+    function setTvSyncStatus(message, isError) {
+      const el = document.getElementById("tvSyncStatus");
+      if (el) {
+        el.textContent = message;
+        el.style.color = isError ? "#ff7777" : "var(--muted)";
+      }
+    }
+
     async function flushDisplayPublish() {
       if (displayPublishInFlight || !displayPublishPending) return;
       displayPublishInFlight = true;
@@ -2327,14 +2336,24 @@
         while (displayPublishPending) {
           const next = displayPublishPending;
           displayPublishPending = null;
+          setTvSyncStatus("Sending match data to the TV display…", false);
           try {
             const response = await fetch(next.endpoint + "/publish?room=lambwath-vs-pelican", {
               method: "POST",
               headers: { "Content-Type": "application/json", "Authorization": "Bearer " + next.token },
               body: JSON.stringify(next.payload)
             });
-            if (!response.ok) console.warn("TV display sync rejected:", response.status);
-          } catch (err) { console.warn("TV display sync unavailable:", err); }
+            const responseText = await response.text();
+            if (!response.ok) {
+              console.warn("TV display sync rejected:", response.status, responseText);
+              setTvSyncStatus("Publish failed (" + response.status + "): " + (responseText || response.statusText), true);
+            } else {
+              setTvSyncStatus("Connected — match data sent successfully.", false);
+            }
+          } catch (err) {
+            console.warn("TV display sync unavailable:", err);
+            setTvSyncStatus("Publish error: " + (err && err.message ? err.message : String(err)), true);
+          }
         }
       } finally {
         displayPublishInFlight = false;
@@ -4227,8 +4246,9 @@ function dartsUsedThisTurn() {
         try {
           if (endpoint) localStorage.setItem("lvp_sync_endpoint", endpoint); else localStorage.removeItem("lvp_sync_endpoint");
           if (token) localStorage.setItem("lvp_sync_token", token); else localStorage.removeItem("lvp_sync_token");
+          setTvSyncStatus(endpoint && token ? "Connection saved. Attempting to publish the current match…" : "TV connection cleared.", false);
           publishLiveDisplay();
-          alert(endpoint && token ? "TV connection saved. Sync will start automatically when a match is active." : "TV connection cleared.");
+          alert(endpoint && token ? "TV connection saved. Check the status message below the connection settings for the publish result." : "TV connection cleared.");
         } catch (e) { alert("Could not save TV connection on this device."); }
       });
 
