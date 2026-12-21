@@ -83,59 +83,95 @@ const fullscreenBtn=document.getElementById("fullscreenBtn");
 function updateFullscreenButton(){fullscreenBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"}
 fullscreenBtn.addEventListener("click",async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{statusEl.textContent="This TV browser does not support webpage full screen. Try the browser full-screen option."}}}catch(e){statusEl.textContent="Full screen is blocked by this TV browser. Use its browser menu to hide the toolbar if available."}updateFullscreenButton()});
 document.addEventListener("fullscreenchange",updateFullscreenButton);document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
-let callerEnabled=false, callerVoice=null, previousSnapshot=null;
-function chooseCallerVoice(){
- const voices=window.speechSynthesis?.getVoices?.()||[];
- const preferred=[/daniel/i,/rishi/i,/arthur/i,/thomas/i,/james/i,/george/i,/english.*uk/i,/en-gb/i];
- for(const re of preferred){const found=voices.find(v=>re.test(v.name)||re.test(v.lang));if(found)return found}
- return voices.find(v=>(v.lang||"").toLowerCase().startsWith("en-gb"))||voices.find(v=>(v.lang||"").toLowerCase().startsWith("en"))||null;
+let callerEnabled=false, previousSnapshot=null;
+const callerClips=new Map();
+const callerDbName="lvp-caller-clips";
+let callerDb=null;
+const voiceFilesBtn=document.createElement("button");
+voiceFilesBtn.className="voiceBtn";
+voiceFilesBtn.id="voiceFilesBtn";
+voiceFilesBtn.textContent="＋ Load caller clips";
+voiceFilesBtn.style.top="4.4rem";
+voiceFilesBtn.style.right="1rem";
+document.body.appendChild(voiceFilesBtn);
+const voiceFileInput=document.createElement("input");
+voiceFileInput.type="file";voiceFileInput.accept="audio/mpeg,audio/wav,audio/ogg,audio/*";voiceFileInput.multiple=true;voiceFileInput.style.display="none";
+document.body.appendChild(voiceFileInput);
+function openCallerDb(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){reject(new Error("Saved audio is unavailable in this browser"));return}
+  const request=indexedDB.open(callerDbName,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("clips"))db.createObjectStore("clips",{keyPath:"name"})};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Could not open caller storage"));
+ });
 }
-function callDarts(phrase,kind){
- if(!callerEnabled||!("speechSynthesis"in window))return;
+async function loadSavedCallerClips(){
  try{
-  const synth=window.speechSynthesis;
-  if(synth.speaking||synth.pending)synth.cancel();
-  const u=new SpeechSynthesisUtterance(phrase);
-  // Let the TV choose its own installed voice; some built-in TV browsers
-  // expose voice objects that cannot actually be used for speech output.
-  u.lang="en-GB";
-  u.rate=kind==="180"?.78:kind==="win"?.82:.88;
-  u.pitch=kind==="180"?.62:.72;u.volume=1;
-  u.onstart=()=>{voiceBtn.textContent="🔊 Caller speaking…";};
-  u.onend=()=>{if(callerEnabled)voiceBtn.textContent="🔊 Caller on · Tap to mute";};
-  u.onerror=event=>{console.warn("TV caller speech error",event.error);voiceBtn.textContent="Caller speech unsupported";};
-  synth.resume();
-  synth.speak(u);
- }catch(e){console.warn("TV caller unavailable",e)}
+  callerDb=await openCallerDb();
+  const records=await new Promise((resolve,reject)=>{const tx=callerDb.transaction("clips","readonly");const req=tx.objectStore("clips").getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
+  records.forEach(record=>callerClips.set(record.name,new Blob([record.data],{type:record.type||"audio/mpeg"})));
+  updateCallerLabel();
+ }catch(e){console.warn("Caller clip storage unavailable",e)}
 }
-function testTvAudio(){
- const AudioCtx=window.AudioContext||window.webkitAudioContext;
- if(!AudioCtx)return;
+function updateCallerLabel(){
+ const count=callerClips.size;
+ voiceFilesBtn.textContent=count?"♪ "+count+" caller clips loaded":"＋ Load caller clips";
+ voiceBtn.textContent=callerEnabled?(count?"🔊 Caller on · Tap to mute":"🔊 Caller on · Add clips"):"🔊 Enable caller";
+}
+function normaliseClipName(name){
+ return name.toLowerCase().replace(/\\.(mp3|wav|ogg|m4a)$/i,"").replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-");
+}
+voiceFilesBtn.addEventListener("click",()=>voiceFileInput.click());
+voiceFileInput.addEventListener("change",async()=>{
+ const files=Array.from(voiceFileInput.files||[]);
+ if(!files.length)return;
  try{
-  const ctx=new AudioCtx();
-  if(ctx.state==="suspended")ctx.resume();
-  const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.0001,ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.18,ctx.currentTime+.03);
-  gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.28);
-  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.3);
-  setTimeout(()=>ctx.close(),500);
- }catch(e){console.warn("TV audio test failed",e)}
+  if(!callerDb)callerDb=await openCallerDb();
+  for(const file of files){
+   const name=normaliseClipName(file.name);
+   const data=await file.arrayBuffer();
+   await new Promise((resolve,reject)=>{const tx=callerDb.transaction("clips","readwrite");tx.objectStore("clips").put({name,data,type:file.type||"audio/mpeg"});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+   callerClips.set(name,new Blob([data],{type:file.type||"audio/mpeg"}));
+  }
+  statusEl.textContent="Caller clips saved on this TV/browser.";
+  updateCallerLabel();
+ }catch(e){statusEl.textContent="Could not save caller clips in this TV browser."}
+ voiceFileInput.value="";
+});
+function playCallerClip(keys){
+ if(!callerEnabled)return false;
+ const keyList=Array.isArray(keys)?keys:[keys];
+ const key=keyList.find(k=>callerClips.has(k));
+ if(!key)return false;
+ try{
+  const blob=callerClips.get(key),url=URL.createObjectURL(blob),audio=new Audio(url);
+  audio.volume=1;
+  audio.onended=()=>URL.revokeObjectURL(url);
+  audio.onerror=()=>{URL.revokeObjectURL(url);statusEl.textContent="A caller clip could not be played on this TV."};
+  audio.play().catch(()=>{URL.revokeObjectURL(url);statusEl.textContent="Tap Enable caller again to allow TV audio."});
+  return true;
+ }catch(e){console.warn("Caller playback failed",e);return false}
+}
+function callDarts(kind,value){
+ if(!callerEnabled)return;
+ const keys=kind==="win"?["gameshot","game-shot","winner"]:kind==="180"?["score-180","180","one-hundred-and-eighty"]:kind==="score"?["score-"+value,""+value] : ["gameon","game-on"];
+ if(!playCallerClip(keys)&&kind!=="score")statusEl.textContent="Caller enabled · Add matching MP3/WAV clips using “Load caller clips”.";
 }
 voiceBtn.addEventListener("click",()=>{
- if(!("speechSynthesis"in window)){voiceBtn.textContent="Caller unavailable";voiceBtn.disabled=true;return}
  callerEnabled=!callerEnabled;
  voiceBtn.setAttribute("aria-pressed",String(callerEnabled));
- voiceBtn.textContent=callerEnabled?"🔊 Testing audio…":"🔊 Enable caller";
- if(callerEnabled){testTvAudio();callerVoice=chooseCallerVoice();callDarts("Game on!","normal")}
- else window.speechSynthesis.cancel();
+ updateCallerLabel();
+ if(callerEnabled){
+  if(!callerClips.size)statusEl.textContent="Caller enabled · Load your real voice clips to hear announcements.";
+  else callDarts("start");
+ }else{statusEl.textContent="Caller muted."}
 });
-if("speechSynthesis"in window){chooseCallerVoice();window.speechSynthesis.onvoiceschanged=()=>{callerVoice=chooseCallerVoice()}}else{voiceBtn.textContent="Caller unavailable on this device";voiceBtn.disabled=true;voiceBtn.setAttribute("aria-pressed","false")}
+loadSavedCallerClips();
 function announceSnapshot(m){
  const next={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:m.winner||"",player:m.currentPlayer||""};
- if(!previousSnapshot){callDarts("Game on!","normal")}
+ if(!previousSnapshot){callDarts("start")}
  else {
-  if(next.winner&&next.winner!==previousSnapshot.winner){callDarts("Game shot! "+next.winner+" wins!","win")}
+  if(next.winner&&next.winner!==previousSnapshot.winner){callDarts("win")}
   else {
    const lambDelta=previousSnapshot.lamb-next.lamb,pelDelta=previousSnapshot.pel-next.pel;
    const delta=Math.max(lambDelta,pelDelta);
