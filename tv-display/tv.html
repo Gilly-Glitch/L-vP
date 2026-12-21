@@ -39,7 +39,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .status{position:fixed;bottom:1rem;left:0;right:0;color:#8294aa;font-size:clamp(.65rem,.95vw,.85rem);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .status.delayed{color:#ffbf69;font-weight:900}
 .voiceBtn{position:fixed;top:1rem;right:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}
-.voiceBtn[aria-pressed="true"]{border-color:#4de08c;color:#8ef0b2}\n.fullscreenBtn{position:fixed;top:1rem;left:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}\n:fullscreen .fullscreenBtn{opacity:.35}:fullscreen .fullscreenBtn:focus{opacity:1}
+.voiceBtn[aria-pressed="true"]{border-color:#4de08c;color:#8ef0b2}
+.fullscreenBtn{position:fixed;top:1rem;left:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}\n:fullscreen .fullscreenBtn{opacity:.35}:fullscreen .fullscreenBtn:focus{opacity:1}
 @media(max-width:650px){body{overflow:auto;min-height:100svh}.wrap{padding:76px 10px 58px}.teams{grid-template-columns:1fr 1fr;gap:8px}.divider{display:none}.team{padding:18px 5px 14px;border-radius:15px;border-top-width:5px}.team h2{font-size:clamp(1.05rem,5.5vw,1.8rem)}.score{font-size:clamp(4.2rem,21vw,7.5rem)}.players{font-size:clamp(.75rem,2.8vw,1rem);gap:3px}.match{margin-bottom:16px}.voiceBtn{top:8px;right:8px}.topline{margin-bottom:12px}.leg{margin-top:10px}.score-caption{letter-spacing:.18em;padding:.35rem .55rem}}
 @media(min-width:1400px){.wrap{padding:4vh 4vw}.team{min-height:48vh;display:flex;flex-direction:column;justify-content:center}}
 </style>
@@ -61,7 +62,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
     <div class="winner" id="winnerBanner" hidden></div>
   </section>
 </div>
-<button class="voiceBtn" id="voiceBtn" type="button" aria-pressed="false">🔊 Enable caller</button>\n<button class="fullscreenBtn" id="fullscreenBtn" type="button">⛶ Full screen</button>
+<button class="voiceBtn" id="voiceBtn" type="button" aria-pressed="false">🔊 Enable caller</button>
+<button class="fullscreenBtn" id="fullscreenBtn" type="button">⛶ Full screen</button>
 <div class="status" id="status">Waiting for the next match…</div>
 <script>
 const params=new URLSearchParams(location.search), room=params.get("room")||"lambwath-vs-pelican";
