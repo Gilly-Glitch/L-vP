@@ -21,6 +21,29 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .brand{font-size:clamp(3.2rem,10vw,9rem);font-weight:1000;letter-spacing:.045em;text-transform:uppercase;line-height:.88;text-shadow:0 10px 45px #000}
 .vs{color:var(--gold);font-size:.38em;display:block;margin:.2em 0;letter-spacing:.42em}
 .sub{color:#c0ccda;font-size:clamp(.85rem,1.8vw,1.5rem);font-weight:700;letter-spacing:.32em;text-transform:uppercase;margin-top:2.4rem}
+.rivals-home{display:none;grid-template-columns:minmax(260px,.9fr) minmax(360px,1.25fr);gap:clamp(22px,4vw,70px);align-items:center;width:min(1500px,94vw);margin:clamp(28px,5vh,65px) auto 0;text-align:left}
+.rivals-home.has-fixtures{display:grid}
+.fixture-panel,.home-score-panel{border:1px solid #ffffff35;border-radius:20px;background:linear-gradient(145deg,#13263df2,#071321f5);box-shadow:0 18px 55px #0008;padding:clamp(16px,2vw,28px)}
+.fixture-heading{font-size:clamp(.75rem,1.1vw,1rem);font-weight:1000;letter-spacing:.22em;text-transform:uppercase;color:#c7d4e3;margin-bottom:14px}
+.fixture-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid #ffffff18}
+.fixture-row:first-of-type{border-top:0}
+.fixture-names{min-width:0;font-size:clamp(.85rem,1.25vw,1.2rem);font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+.fixture-names span{display:block}
+.fixture-names .fixture-vs{color:#9fb0c4;font-size:.72em;letter-spacing:.15em;margin:2px 0}
+.fixture-outcome{text-align:right;white-space:nowrap;font-size:clamp(.72rem,1vw,.95rem);font-weight:1000;color:#b9c8d9}
+.fixture-outcome.done{color:#8fe0ad;font-size:clamp(.9rem,1.4vw,1.25rem);font-variant-numeric:tabular-nums}
+.fixture-outcome.next{color:var(--gold)}
+.home-score-panel{text-align:center;padding:clamp(22px,3vw,42px)}
+.home-score-title{font-size:clamp(.8rem,1.2vw,1.1rem);font-weight:1000;letter-spacing:.24em;text-transform:uppercase;color:#c7d4e3;margin-bottom:24px}
+.home-score-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.home-score-team{min-width:0}
+.home-score-team strong{display:block;font-size:clamp(1rem,2vw,1.8rem);overflow-wrap:anywhere}
+.home-score-team:first-child strong{color:var(--gold)}
+.home-score-team:last-child strong{color:var(--blue)}
+.home-score-value{font-size:clamp(4rem,9vw,8rem);font-weight:1000;line-height:1.05;font-variant-numeric:tabular-nums}
+.home-score-vs{font-size:clamp(1rem,2vw,1.6rem);font-weight:1000;color:#aebed0}
+@media(max-width:850px){.rivals-home.has-fixtures{grid-template-columns:1fr;gap:14px;width:min(94vw,650px);margin-top:22px}.fixture-panel{max-height:35vh;overflow:auto}.home-score-panel{padding:18px}.home-score-value{font-size:clamp(3rem,12vw,5rem)}}
+
 .scoreboard{display:none;max-width:1700px;margin:auto}
 .topline{display:flex;justify-content:center;align-items:center;gap:.7rem;color:#d7e3f0;font-size:clamp(.75rem,1.3vw,1.1rem);font-weight:900;letter-spacing:.3em;text-transform:uppercase;margin-bottom:clamp(15px,2.5vh,32px)}
 .liveDot{display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#4de08c;box-shadow:0 0 16px #4de08c;margin-right:.2em;animation:livePulse 1.5s infinite}
@@ -54,7 +77,18 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 </head>
 <body>
 <div class="wrap">
-  <section id="welcome"><div class="brand">Lambwath<span class="vs">VS</span>Pelican</div><div class="sub">Darts night · The Peli Lounge</div></section>
+  <section id="welcome"><div class="brand">Lambwath<span class="vs">VS</span>Pelican</div><div class="sub">Darts night · The Peli Lounge</div>
+    <div class="rivals-home" id="rivalsHome">
+      <aside class="fixture-panel"><div class="fixture-heading">Rivals · Singles</div><div id="singlesFixtureList"></div></aside>
+      <div class="home-score-panel"><div class="home-score-title">Current team score</div>
+        <div class="home-score-teams">
+          <div class="home-score-team"><strong id="homeLambName">Lambwath</strong><div class="home-score-value" id="homeLambScore">0</div></div>
+          <div class="home-score-vs">VS</div>
+          <div class="home-score-team"><strong id="homePelName">Pelican</strong><div class="home-score-value" id="homePelScore">0</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
   <section id="live" class="scoreboard">
     <div class="topline"><span class="liveDot"></span>Live darts scoreboard</div>
     <div class="match" id="matchTitle">LIVE MATCH</div>
@@ -122,10 +156,36 @@ function renderTotals(data){
  document.getElementById("lambTotalValue").textContent=String(legsMode?(t.lambLegsWon??0):(t.lambTotal??0));
  document.getElementById("pelTotalValue").textContent=String(legsMode?(t.pelLegsWon??0):(t.pelTotal??0));
 }
+function renderRivalsHome(data){
+ const home=document.getElementById("rivalsHome"),fixtures=Array.isArray(data?.singlesFixtures)?data.singlesFixtures:[];
+ const enabled=data?.totals?.appMode==="rivals"&&fixtures.length>0;
+ home.classList.toggle("has-fixtures",enabled);
+ if(!enabled)return;
+ const nextIndex=fixtures.findIndex(item=>item.status!=="completed");
+ const list=document.getElementById("singlesFixtureList");list.replaceChildren();
+ fixtures.forEach((item,index)=>{
+  const row=document.createElement("div");row.className="fixture-row";
+  const names=document.createElement("div");names.className="fixture-names";
+  const lamb=document.createElement("span");lamb.textContent=item.lambPlayer||"Lambwath";
+  const vs=document.createElement("span");vs.className="fixture-vs";vs.textContent="VS";
+  const pel=document.createElement("span");pel.textContent=item.pelPlayer||"Pelican";
+  names.append(lamb,vs,pel);
+  const outcome=document.createElement("div");outcome.className="fixture-outcome";
+  if(item.status==="completed"){outcome.classList.add("done");outcome.textContent=item.score||"Complete"}
+  else if(index===nextIndex){outcome.classList.add("next");outcome.textContent=item.status==="playing"?"IN PLAY":"NEXT"}
+  else outcome.textContent="UPCOMING";
+  row.append(names,outcome);list.appendChild(row);
+ });
+ const totals=data.totals||{};
+ document.getElementById("homeLambName").textContent=data.teamNames?.lamb||"Lambwath";
+ document.getElementById("homePelName").textContent=data.teamNames?.pel||"Pelican";
+ document.getElementById("homeLambScore").textContent=String(totals.lambLegsWon??0);
+ document.getElementById("homePelScore").textContent=String(totals.pelLegsWon??0);
+}
 function render(data){
- if(!data||!data.live){previousSnapshot=null;renderTotals(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
+ if(!data||!data.live){previousSnapshot=null;renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
  const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";
- renderTotals(data);
+ renderTotals(data);renderRivalsHome(data);
  const playerMode=m.appMode==="singles"||m.appMode==="doubles";document.getElementById("lambName").textContent=playerMode?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelName").textContent=playerMode?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
  setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
