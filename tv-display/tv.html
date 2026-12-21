@@ -40,7 +40,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .status.delayed{color:#ffbf69;font-weight:900}
 .voiceBtn{position:fixed;top:1rem;right:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}
 .voiceBtn[aria-pressed="true"]{border-color:#4de08c;color:#8ef0b2}
-.fullscreenBtn{position:fixed;top:1rem;left:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}\n:fullscreen .fullscreenBtn{opacity:.35}:fullscreen .fullscreenBtn:focus{opacity:1}
+.fullscreenBtn{position:fixed;top:1rem;left:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}
+:fullscreen .fullscreenBtn{opacity:.35}:fullscreen .fullscreenBtn:focus{opacity:1}
 @media(max-width:650px){body{overflow:auto;min-height:100svh}.wrap{padding:76px 10px 58px}.teams{grid-template-columns:1fr 1fr;gap:8px}.divider{display:none}.team{padding:18px 5px 14px;border-radius:15px;border-top-width:5px}.team h2{font-size:clamp(1.05rem,5.5vw,1.8rem)}.score{font-size:clamp(4.2rem,21vw,7.5rem)}.players{font-size:clamp(.75rem,2.8vw,1rem);gap:3px}.match{margin-bottom:16px}.voiceBtn{top:8px;right:8px}.topline{margin-bottom:12px}.leg{margin-top:10px}.score-caption{letter-spacing:.18em;padding:.35rem .55rem}}
 @media(min-width:1400px){.wrap{padding:4vh 4vw}.team{min-height:48vh;display:flex;flex-direction:column;justify-content:center}}
 </style>
@@ -69,7 +70,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 const params=new URLSearchParams(location.search), room=params.get("room")||"lambwath-vs-pelican";
 const endpoint=params.get("api")||"https://l-vp.iangill35.workers.dev";
 const statusEl=document.getElementById("status");
-const voiceBtn=document.getElementById("voiceBtn");\nconst fullscreenBtn=document.getElementById("fullscreenBtn");\nfunction updateFullscreenButton(){fullscreenBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"}\nfullscreenBtn.addEventListener("click",async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{statusEl.textContent="This TV browser does not support webpage full screen. Try the browser full-screen option."}}}catch(e){statusEl.textContent="Full screen is blocked by this TV browser. Use its browser menu to hide the toolbar if available."}updateFullscreenButton()});\ndocument.addEventListener("fullscreenchange",updateFullscreenButton);document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
+const voiceBtn=document.getElementById("voiceBtn");
+const fullscreenBtn=document.getElementById("fullscreenBtn");
+function updateFullscreenButton(){fullscreenBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"}
+fullscreenBtn.addEventListener("click",async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{statusEl.textContent="This TV browser does not support webpage full screen. Try the browser full-screen option."}}}catch(e){statusEl.textContent="Full screen is blocked by this TV browser. Use its browser menu to hide the toolbar if available."}updateFullscreenButton()});
+document.addEventListener("fullscreenchange",updateFullscreenButton);document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
 let callerEnabled=false, callerVoice=null, previousSnapshot=null;
 function chooseCallerVoice(){
  const voices=window.speechSynthesis?.getVoices?.()||[];
