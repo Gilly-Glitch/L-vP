@@ -138,7 +138,7 @@ async function playCommunityMessage(){
  messageQueueBusy=true;
  try{
   if(!currentCommunityMessage){
-   const r=await fetch(endpoint.replace(/\\/$/,"")+"/messages/next?room="+encodeURIComponent(room),{cache:"no-store"});
+   const r=await fetch(endpoint.replace(/\/$/,"")+"/messages/next?room="+encodeURIComponent(room),{cache:"no-store"});
    if(!r.ok)throw Error("queue unavailable");
    const j=await r.json();currentCommunityMessage=j.message;
   }
@@ -152,7 +152,7 @@ async function playCommunityMessage(){
   messageTicker.classList.add("show");messageQr.classList.add("show");
   clearTimeout(messageAnimationTimer);
   messageAnimationTimer=setTimeout(async()=>{
-   try{await fetch(endpoint.replace(/\\/$/,"")+"/messages/ack?room="+encodeURIComponent(room),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id})});currentCommunityMessage=null}
+   try{await fetch(endpoint.replace(/\/$/,"")+"/messages/ack?room="+encodeURIComponent(room),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id})});currentCommunityMessage=null}
    catch(e){currentCommunityMessage=null}
    messageQueueBusy=false;playCommunityMessage();
   },duration*1000+150);
