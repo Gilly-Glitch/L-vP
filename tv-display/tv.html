@@ -177,8 +177,8 @@ function announceSnapshot(m){
    const delta=Math.max(lambDelta,pelDelta);
    if(delta>0&&delta<=180){
     const scorer=(lambDelta>0?"Lambwath":"Pelican");
-    if(delta===180)callDarts("One hundred and eighty!","180");
-    else callDarts((previousSnapshot.player||scorer)+" scores "+delta,"normal");
+    if(delta===180)callDarts("180");
+    else callDarts("score",delta);
    }
   }
  }
