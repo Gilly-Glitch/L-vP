@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lambwath vs Pelican — Live Display</title>
+<style>
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;--gold:#f2bd4b;--blue:#69b7ff;--muted:#9fb0c4}
+*{box-sizing:border-box}
+html.cursor-hidden,html.cursor-hidden *{cursor:none!important}
+.voiceBtn,.fullscreenBtn{transition:opacity .2s ease}
+html.cursor-hidden .voiceBtn,html.cursor-hidden .fullscreenBtn{opacity:0;pointer-events:none}
+html:fullscreen.cursor-hidden .voiceBtn,html:fullscreen.cursor-hidden .fullscreenBtn{opacity:0!important;pointer-events:none!important}
+@keyframes scorePop{0%{transform:scale(1)}35%{transform:scale(1.09);filter:brightness(1.6)}100%{transform:scale(1)}}
+@keyframes winnerGlow{0%,100%{text-shadow:0 0 18px #f2bd4b55}50%{text-shadow:0 0 55px #f2bd4bee}}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes activeGlow{0%,100%{box-shadow:0 0 25px #f2bd4b18,inset 0 0 30px #f2bd4b0c}50%{box-shadow:0 0 55px #f2bd4b55,inset 0 0 45px #f2bd4b18}}
+html,body{width:100%;height:100%;margin:0}body{margin:0;min-height:100vh;min-height:100dvh;width:100%;background:radial-gradient(ellipse at 50% 42%,#1b3553 0%,#0b192b 52%,#030810 100%);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(115deg,transparent 0 70px,#8eb7df 71px,transparent 72px 145px);mask-image:linear-gradient(90deg,transparent,#000 50%,transparent)}
+.wrap{position:relative;width:100%;min-height:100vh;min-height:100dvh;max-width:1900px;padding:clamp(22px,4vw,70px);display:flex;flex-direction:column;justify-content:center}body:fullscreen{width:100vw;height:100vh;min-height:100vh}body:fullscreen .wrap{width:100vw;height:100vh;min-height:100vh;max-width:none;padding:3vh 3vw;justify-content:center}body:fullscreen .scoreboard{width:100%;max-width:none}body:fullscreen .team{min-height:50vh}
+.brand{font-size:clamp(3.2rem,10vw,9rem);font-weight:1000;letter-spacing:.045em;text-transform:uppercase;line-height:.88;text-shadow:0 10px 45px #000}
+.vs{color:var(--gold);font-size:.38em;display:block;margin:.2em 0;letter-spacing:.42em}
+.sub{color:#c0ccda;font-size:clamp(.85rem,1.8vw,1.5rem);font-weight:700;letter-spacing:.32em;text-transform:uppercase;margin-top:2.4rem}
+.scoreboard{display:none;max-width:1700px;margin:auto}
+.topline{display:flex;justify-content:center;align-items:center;gap:.7rem;color:#d7e3f0;font-size:clamp(.75rem,1.3vw,1.1rem);font-weight:900;letter-spacing:.3em;text-transform:uppercase;margin-bottom:clamp(15px,2.5vh,32px)}
+.liveDot{display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#4de08c;box-shadow:0 0 16px #4de08c;margin-right:.2em;animation:livePulse 1.5s infinite}
+.match{font-size:clamp(1.15rem,2.7vw,2.5rem);color:var(--gold);font-weight:1000;letter-spacing:.12em;text-transform:uppercase;margin:0 0 clamp(20px,3.5vh,48px)}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(10px,1.8vw,30px);align-items:stretch}
+.team{min-width:0;padding:clamp(20px,3vw,50px) 1vw 2vw;border:1px solid #f2bd4b55;border-top:7px solid var(--gold);border-radius:22px;background:linear-gradient(145deg,#f2bd4b24,#101f33ee 55%,#081321);box-shadow:0 20px 65px #0008;position:relative;transition:.25s}
+.team:last-child{border-color:#69b7ff66;border-top-color:var(--blue);background:linear-gradient(145deg,#69b7ff25,#101f33ee 55%,#081321)}
+.team.active{border-color:var(--gold);animation:activeGlow 1.8s ease-in-out infinite}
+.team:last-child.active{border-color:var(--blue);box-shadow:0 0 42px #69b7ff55}
+.team h2{font-size:clamp(1.8rem,4.7vw,4.5rem);line-height:1.05;margin:0 0 .65rem;font-weight:1000;text-transform:uppercase;letter-spacing:.04em;overflow-wrap:anywhere}
+.team:last-child h2{color:#a9d8ff}
+.score{font-size:clamp(6rem,18vw,16rem);font-weight:1000;line-height:.9;letter-spacing:-.065em;font-variant-numeric:tabular-nums;text-shadow:0 12px 45px #0009;transition:color .2s}
+.score.changed{animation:scorePop .65s ease-out}
+.score-caption{display:inline-block;color:#c1cede;font-size:clamp(.65rem,1vw,.9rem);font-weight:900;letter-spacing:.34em;text-transform:uppercase;margin-top:1rem;padding:.45rem 1rem;border:1px solid #ffffff25;border-radius:999px;background:#ffffff08}
+.divider{align-self:center;font-size:clamp(1.3rem,3.5vw,3rem);font-weight:1000;color:var(--gold);letter-spacing:.15em}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:2vw;margin-top:clamp(14px,2.5vh,28px);font-size:clamp(1rem,2vw,1.7rem);font-weight:800;color:#f1f5fa}
+.players>div{padding:.65rem .5rem;overflow-wrap:anywhere}
+.leg{font-size:clamp(.8rem,1.4vw,1.2rem);font-weight:800;color:#9fb0c4;margin-top:1.1rem;letter-spacing:.2em;text-transform:uppercase}
+.turn{display:inline-block;margin-top:clamp(15px,2.5vh,28px);padding:.8rem 1.8rem;border:1px solid var(--gold);border-radius:999px;background:#f2bd4b18;color:#ffe3a0;font-size:clamp(.95rem,2vw,1.6rem);font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.winner{margin-top:1.2rem;color:#ffe08a;font-size:clamp(2rem,5vw,4.5rem);font-weight:1000;letter-spacing:.1em;animation:winnerGlow 1.8s infinite}
+.status{position:fixed;bottom:1rem;left:0;right:0;color:#8294aa;font-size:clamp(.65rem,.95vw,.85rem);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.matchTotals{position:fixed;right:clamp(12px,2vw,32px);bottom:clamp(34px,4vh,58px);z-index:4;min-width:clamp(220px,24vw,390px);max-width:34vw;padding:14px 18px;border:1px solid #ffffff35;border-radius:15px;background:linear-gradient(135deg,#101e30f2,#07111df2);box-shadow:0 12px 35px #0009;text-align:left}.totalsTitle{font-size:clamp(.65rem,.9vw,.9rem);font-weight:900;letter-spacing:.24em;color:#b7c5d5;text-transform:uppercase;margin-bottom:9px}.totalRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:clamp(.9rem,1.5vw,1.35rem);font-weight:900}.totalRow+.totalRow{border-top:1px solid #ffffff18}.totalName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.totalRow.lamb .totalName{color:var(--gold)}.totalRow.pel .totalName{color:var(--blue)}.totalValue{font-size:1.35em;font-variant-numeric:tabular-nums;color:#fff}@media(max-width:650px){.matchTotals{right:8px;bottom:48px;min-width:0;max-width:48vw;padding:8px 10px}.totalsTitle{font-size:.58rem}.totalRow{font-size:.72rem;gap:6px}.totalValue{font-size:1.2em}}
+.status.delayed{color:#ffbf69;font-weight:900}
+.voiceBtn{position:fixed;top:1rem;right:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}
+.voiceBtn[aria-pressed="true"]{border-color:#4de08c;color:#8ef0b2}
+.fullscreenBtn{position:fixed;top:1rem;left:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}
+:fullscreen .fullscreenBtn{opacity:.35}:fullscreen .fullscreenBtn:focus{opacity:1}
+@media(max-width:650px){body{overflow:auto;min-height:100svh}.wrap{padding:76px 10px 58px}.teams{grid-template-columns:1fr 1fr;gap:8px}.divider{display:none}.team{padding:18px 5px 14px;border-radius:15px;border-top-width:5px}.team h2{font-size:clamp(1.05rem,5.5vw,1.8rem)}.score{font-size:clamp(4.2rem,21vw,7.5rem)}.players{font-size:clamp(.75rem,2.8vw,1rem);gap:3px}.match{margin-bottom:16px}.voiceBtn{top:8px;right:8px}.topline{margin-bottom:12px}.leg{margin-top:10px}.score-caption{letter-spacing:.18em;padding:.35rem .55rem}}
+@media(min-width:1400px){.wrap{padding:4vh 4vw}.team{min-height:48vh;display:flex;flex-direction:column;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="welcome"><div class="brand">Lambwath<span class="vs">VS</span>Pelican</div><div class="sub">Darts night · The Peli Lounge</div></section>
+  <section id="live" class="scoreboard">
+    <div class="topline"><span class="liveDot"></span>Live darts scoreboard</div>
+    <div class="match" id="matchTitle">LIVE MATCH</div>
+    <div class="teams">
+      <div class="team" id="lambTeam"><h2 id="lambName">Lambwath</h2><div class="score" id="lambScore">—</div><div class="score-caption">Remaining</div></div>
+      <div class="divider">VS</div>
+      <div class="team" id="pelTeam"><h2 id="pelName">Pelican</h2><div class="score" id="pelScore">—</div><div class="score-caption">Remaining</div></div>
+    </div>
+    <div class="players"><div id="lambPlayer"></div><div id="pelPlayer"></div></div>
+    <div class="leg" id="legInfo"></div>
+    <div class="turn" id="currentTurn" hidden></div>
+    <aside class="matchTotals" id="matchTotals" hidden aria-live="polite">
+      <div class="totalsTitle" id="totalsTitle">Match totals</div>
+      <div class="totalRow lamb"><span class="totalName" id="lambTotalName">Lambwath</span><span class="totalValue" id="lambTotalValue">0</span></div>
+      <div class="totalRow pel"><span class="totalName" id="pelTotalName">Pelican</span><span class="totalValue" id="pelTotalValue">0</span></div>
+    </aside>
+    <div class="winner" id="winnerBanner" hidden></div>
+  </section>
+</div>
+<button class="voiceBtn" id="voiceBtn" type="button" aria-pressed="false">🔊 Enable caller</button>
+<button class="fullscreenBtn" id="fullscreenBtn" type="button">⛶ Full screen</button>
+<div class="status" id="status">Waiting for the next match…</div>
+<script>
+let cursorHideTimer;
+function showCursor(){document.documentElement.classList.remove("cursor-hidden");clearTimeout(cursorHideTimer);cursorHideTimer=setTimeout(()=>document.documentElement.classList.add("cursor-hidden"),5000)}
+["pointermove","mousemove","pointerdown","keydown","touchstart"].forEach(type=>document.addEventListener(type,showCursor,{passive:true}));
+showCursor();
+const params=new URLSearchParams(location.search), room=params.get("room")||"lambwath-vs-pelican";
+const endpoint=params.get("api")||"https://l-vp.iangill35.workers.dev";
+const statusEl=document.getElementById("status");
+const voiceBtn=document.getElementById("voiceBtn");
+const fullscreenBtn=document.getElementById("fullscreenBtn");
+function updateFullscreenButton(){fullscreenBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"}
+fullscreenBtn.addEventListener("click",async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{statusEl.textContent="This TV browser does not support webpage full screen. Try the browser full-screen option."}}}catch(e){statusEl.textContent="Full screen is blocked by this TV browser. Use its browser menu to hide the toolbar if available."}updateFullscreenButton()});
+document.addEventListener("fullscreenchange",updateFullscreenButton);document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
+let callerEnabled=false, previousSnapshot=null;
+const callerClips=new Map();
+const callerDbName="lvp-caller-clips";
+let callerDb=null;
+const voiceFilesBtn=document.createElement("button");
+voiceFilesBtn.className="voiceBtn";
+voiceFilesBtn.id="voiceFilesBtn";
+voiceFilesBtn.textContent="＋ Load caller clips";
+voiceFilesBtn.style.top="4.4rem";
+voiceFilesBtn.style.right="1rem";
+document.body.appendChild(voiceFilesBtn);
+const voiceFileInput=document.createElement("input");
+voiceFileInput.type="file";voiceFileInput.accept="audio/mpeg,audio/wav,audio/ogg,audio/*";voiceFileInput.multiple=true;voiceFileInput.style.display="none";
+document.body.appendChild(voiceFileInput);
+function openCallerDb(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){reject(new Error("Saved audio is unavailable in this browser"));return}
+  const request=indexedDB.open(callerDbName,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("clips"))db.createObjectStore("clips",{keyPath:"name"})};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Could not open caller storage"));
+ });
+}
+async function loadSavedCallerClips(){
+ try{
+  callerDb=await openCallerDb();
+  const records=await new Promise((resolve,reject)=>{const tx=callerDb.transaction("clips","readonly");const req=tx.objectStore("clips").getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
+  records.forEach(record=>callerClips.set(record.name,new Blob([record.data],{type:record.type||"audio/mpeg"})));
+  updateCallerLabel();
+ }catch(e){console.warn("Caller clip storage unavailable",e)}
+}
+function updateCallerLabel(){
+ const count=callerClips.size;
+ voiceFilesBtn.textContent=count?"♪ "+count+" caller clips loaded":"＋ Load caller clips";
+ voiceBtn.textContent=callerEnabled?(count?"🔊 Caller on · Tap to mute":"🔊 Caller on · Add clips"):"🔊 Enable caller";
+}
+function normaliseClipName(name){
+ return name.toLowerCase().replace(/\.(mp3|wav|ogg|m4a)$/i,"").replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-");
+}
+voiceFilesBtn.addEventListener("click",()=>voiceFileInput.click());
+voiceFileInput.addEventListener("change",async()=>{
+ const files=Array.from(voiceFileInput.files||[]);
+ if(!files.length)return;
+ try{
+  if(!callerDb)callerDb=await openCallerDb();
+  for(const file of files){
+   const name=normaliseClipName(file.name);
+   const data=await file.arrayBuffer();
+   await new Promise((resolve,reject)=>{const tx=callerDb.transaction("clips","readwrite");tx.objectStore("clips").put({name,data,type:file.type||"audio/mpeg"});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+   callerClips.set(name,new Blob([data],{type:file.type||"audio/mpeg"}));
+  }
+  statusEl.textContent="Caller clips saved on this TV/browser.";
+  updateCallerLabel();
+ }catch(e){statusEl.textContent="Could not save caller clips in this TV browser."}
+ voiceFileInput.value="";
+});
+function playCallerClip(keys){
+ if(!callerEnabled)return false;
+ const keyList=Array.isArray(keys)?keys:[keys];
+ const key=keyList.find(k=>callerClips.has(k));
+ if(!key)return false;
+ try{
+  const blob=callerClips.get(key),url=URL.createObjectURL(blob),audio=new Audio(url);
+  audio.volume=1;
+  audio.onended=()=>URL.revokeObjectURL(url);
+  audio.onerror=()=>{URL.revokeObjectURL(url);statusEl.textContent="A caller clip could not be played on this TV."};
+  audio.play().catch(()=>{URL.revokeObjectURL(url);statusEl.textContent="Tap Enable caller again to allow TV audio."});
+  return true;
+ }catch(e){console.warn("Caller playback failed",e);return false}
+}
+function callDarts(kind,value){
+ if(!callerEnabled)return;
+ const keys=kind==="win"?["gameshot","game-shot","winner"]:kind==="180"?["score-180","180","one-hundred-and-eighty"]:kind==="score"?["score-"+value,""+value] : ["gameon","game-on"];
+ if(!playCallerClip(keys)&&kind!=="score")statusEl.textContent="Caller enabled · Add matching MP3/WAV clips using “Load caller clips”.";
+}
+voiceBtn.addEventListener("click",()=>{
+ callerEnabled=!callerEnabled;
+ voiceBtn.setAttribute("aria-pressed",String(callerEnabled));
+ updateCallerLabel();
+ if(callerEnabled){
+  if(!callerClips.size)statusEl.textContent="Caller enabled · Load your real voice clips to hear announcements.";
+  else callDarts("start");
+ }else{statusEl.textContent="Caller muted."}
+});
+loadSavedCallerClips();
+function announceSnapshot(m){
+ const next={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:m.winner||"",player:m.currentPlayer||""};
+ if(!previousSnapshot){callDarts("start")}
+ else {
+  if(next.winner&&next.winner!==previousSnapshot.winner){callDarts("win")}
+  else {
+   const lambDelta=previousSnapshot.lamb-next.lamb,pelDelta=previousSnapshot.pel-next.pel;
+   const delta=Math.max(lambDelta,pelDelta);
+   if(delta>0&&delta<=180){
+    const scorer=(lambDelta>0?"Lambwath":"Pelican");
+    if(delta===180)callDarts("180");
+    else callDarts("score",delta);
+   }
+  }
+ }
+ previousSnapshot=next;
+}
+function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remaining"]??match?.scores?.[side];return Number.isFinite(Number(v))?v:"—"}
+const previousScores={lamb:null,pel:null};
+function setScore(id,key,value){const el=document.getElementById(id);const next=String(value);if(previousScores[key]!==null&&previousScores[key]!==next){el.classList.remove("changed");void el.offsetWidth;el.classList.add("changed")}previousScores[key]=next;el.textContent=next}
+function render(data){
+ if(!data||!data.live){previousSnapshot=null;document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
+ const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";
+ document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
+ document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
+ setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
+ document.getElementById("lambPlayer").textContent=m.lambPlayer||m.currentLambPlayer||"";document.getElementById("pelPlayer").textContent=m.pelPlayer||m.currentPelPlayer||"";
+ document.getElementById("legInfo").textContent=[m.round?"Round "+m.round:"",m.leg?"Leg "+m.leg:""].filter(Boolean).join(" · ");
+ const totals=document.getElementById("matchTotals");const singles=m.appMode==="singles";totals.hidden=false;document.getElementById("totalsTitle").textContent=singles?"Legs won":"Match totals";document.getElementById("lambTotalName").textContent=singles?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelTotalName").textContent=singles?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");document.getElementById("lambTotalValue").textContent=String(singles?(m.lambLegsWon??0):(m.lambTotal??0));document.getElementById("pelTotalValue").textContent=String(singles?(m.pelLegsWon??0):(m.pelTotal??0));
+ const lambTeam=document.getElementById("lambTeam"),pelTeam=document.getElementById("pelTeam");
+ const activeLamb=!!m.currentPlayer&&(m.currentPlayer===m.lambPlayer||m.currentPlayer===m.currentLambPlayer);
+ const activePel=!!m.currentPlayer&&(m.currentPlayer===m.pelPlayer||m.currentPlayer===m.currentPelPlayer);
+ lambTeam.classList.toggle("active",activeLamb&&!m.winner);pelTeam.classList.toggle("active",activePel&&!m.winner);
+ const turn=document.getElementById("currentTurn");turn.hidden=!m.currentPlayer||!!m.winner;turn.textContent=m.currentPlayer?(m.turnType==="player"?"\u25cf  Throwing now: ":"\u25cf  Team turn: ")+m.currentPlayer:"";
+ const winner=document.getElementById("winnerBanner");winner.hidden=!m.winner;winner.textContent=m.winner?m.winner+" WINS!":"";
+ const updatedAt=Number(data.updatedAt||Date.now());const delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"● ")+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
+}
+async function poll(){try{if(!endpoint){statusEl.classList.remove("delayed");statusEl.textContent="Display setup required · waiting for sync connection";return}const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.classList.add("delayed");statusEl.textContent="⚠ SIGNAL DELAYED · Reconnecting to live scoreboard…"}finally{setTimeout(poll,2000)}}
+poll();
+</script>
+</body></html>

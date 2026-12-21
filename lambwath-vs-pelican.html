@@ -1886,6 +1886,14 @@
       <div style="margin-top:12px;margin-bottom:6px;font-size:0.9rem;color:var(--text);font-weight:600;">Venue</div>
       <input type="text" id="setVenue" placeholder="The Peli Lounge" style="margin-bottom:8px;">
       <button class="btn btn-secondary btn-small" id="saveVenueBtn" style="width:100%;margin-bottom:8px;">Save venue</button>
+      <div style="margin-top:14px;margin-bottom:6px;font-size:0.9rem;color:var(--text);font-weight:600;">TV live display connection</div>
+      <label style="font-size:0.8rem;color:var(--muted);">Cloudflare Worker URL</label>
+      <input type="url" id="tvSyncEndpoint" placeholder="https://your-worker.your-subdomain.workers.dev" style="margin-bottom:8px;">
+      <label style="font-size:0.8rem;color:var(--muted);">Publish token</label>
+      <input type="password" id="tvSyncToken" placeholder="Worker publish token" style="margin-bottom:8px;">
+      <button class="btn btn-secondary btn-small" id="saveTvSyncBtn" style="width:100%;margin-bottom:8px;">Save TV connection</button>
+      <p style="font-size:0.75rem;color:var(--muted);margin:-2px 0 10px;">Only the current match is sent. The TV viewer is read-only and needs internet access. Open tv.html on the TV using the viewer address supplied after deployment. Keep the publish token private.</p>
+      <p id="tvSyncStatus" role="status" style="font-size:0.78rem;margin:-2px 0 12px;color:var(--muted);">Not tested yet. Save the connection while a match is active to test publishing.</p>
       <div style="margin-top:14px;font-size:0.85rem;color:var(--muted);line-height:1.4;">
         <strong style="color:var(--text);">Install for offline use</strong><br>
         <span id="offlineStatus">Checking…</span><br><br>
@@ -2300,9 +2308,89 @@
           savedAt: Date.now()
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        publishLiveDisplay();
       } catch (e) {
         console.warn("Could not save state", e);
       }
+    }
+
+    // Optional second-screen live sync. Configure URL and token in Settings.
+    let displayPublishTimer = null;
+    let displayPublishInFlight = false;
+    let displayPublishPending = null;
+
+    // Keep writes in order so a slower older request can never overwrite a newer score.
+    function setTvSyncStatus(message, isError) {
+      const el = document.getElementById("tvSyncStatus");
+      if (el) {
+        el.textContent = message;
+        el.style.color = isError ? "#ff7777" : "var(--muted)";
+      }
+    }
+
+    async function flushDisplayPublish() {
+      if (displayPublishInFlight || !displayPublishPending) return;
+      displayPublishInFlight = true;
+      try {
+        while (displayPublishPending) {
+          const next = displayPublishPending;
+          displayPublishPending = null;
+          setTvSyncStatus("Sending match data to the TV display…", false);
+          try {
+            const response = await fetch(next.endpoint + "/publish?room=lambwath-vs-pelican", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + next.token },
+              body: JSON.stringify(next.payload)
+            });
+            const responseText = await response.text();
+            if (!response.ok) {
+              console.warn("TV display sync rejected:", response.status, responseText);
+              setTvSyncStatus("Publish failed (" + response.status + "): " + (responseText || response.statusText), true);
+            } else {
+              setTvSyncStatus("Connected — match data sent successfully.", false);
+            }
+          } catch (err) {
+            console.warn("TV display sync unavailable:", err);
+            setTvSyncStatus("Publish error: " + (err && err.message ? err.message : String(err)), true);
+          }
+        }
+      } finally {
+        displayPublishInFlight = false;
+        if (displayPublishPending) flushDisplayPublish();
+      }
+    }
+
+    function publishLiveDisplay() {
+      try {
+        let endpoint = (localStorage.getItem("lvp_sync_endpoint") || "").trim();
+        const token = localStorage.getItem("lvp_sync_token") || "";
+        while (endpoint.endsWith("/")) endpoint = endpoint.slice(0, -1);
+        if (!endpoint || !token) return;
+        clearTimeout(displayPublishTimer);
+        displayPublishTimer = setTimeout(() => {
+          const g = state.game;
+          const match = g && state.matches.find(x => x.id === g.matchId);
+          const payload = g && match ? {
+            live: true,
+            teamNames: { lamb: teamLamb(), pel: teamPel() },
+            match: {
+              label: match.label || match.type || "Live Match",
+              round: match.round || null,
+              leg: state.singlesLeg || null,
+              lambScore: g.sides[0] ? g.sides[0].score : null,
+              pelScore: g.sides[1] ? g.sides[1].score : null,
+              lambPlayer: g.sides[0] ? g.sides[0].name : "",
+              pelPlayer: g.sides[1] ? g.sides[1].name : "",
+              currentPlayer: g.sides[g.currentSide] && !g.over ? g.sides[g.currentSide].name : "",
+              turnType: state.appMode === "singles" ? "player" : "side",
+              winner: g.over ? (g.history.slice().reverse().find(entry => entry.type === "win") || {}).side || "" : "",
+              completed: !!g.over
+            }
+          } : { live: false, teamNames: { lamb: teamLamb(), pel: teamPel() } };
+          displayPublishPending = { endpoint, token, payload };
+          flushDisplayPublish();
+        }, 250);
+      } catch (err) { console.warn("TV display sync error:", err); }
     }
 
     function loadState() {
@@ -2775,6 +2863,7 @@
 
       updatePlayUI();
       if (typeof updateScoreModeUI === 'function') updateScoreModeUI();
+      saveState(); // Publish the initial match state to the TV immediately.
       setTimeout(function(){ if (typeof speakGameOn === "function") speakGameOn(); }, 450);
     }
 
@@ -2991,6 +3080,7 @@
       }
       g.input = "";
       updatePlayUI();
+      saveState();
     });
 
     document.getElementById("backToMatchBtn").addEventListener("click", () => {
@@ -4140,6 +4230,26 @@ function dartsUsedThisTurn() {
           try { localStorage.setItem("lvp_display_mode", state.displayMode ? "1" : "0"); } catch(e) {}
         });
       }
+
+      // TV live display connection settings.
+      const tvEndpoint = document.getElementById("tvSyncEndpoint");
+      const tvToken = document.getElementById("tvSyncToken");
+      if (tvEndpoint) tvEndpoint.value = localStorage.getItem("lvp_sync_endpoint") || "";
+      if (tvToken) tvToken.value = localStorage.getItem("lvp_sync_token") || "";
+      const saveTvSync = document.getElementById("saveTvSyncBtn");
+      if (saveTvSync) saveTvSync.addEventListener("click", () => {
+        let endpoint = (tvEndpoint ? tvEndpoint.value : "").trim();
+        const token = (tvToken ? tvToken.value : "").trim();
+        while (endpoint.endsWith("/")) endpoint = endpoint.slice(0, -1);
+        if (endpoint && endpoint.slice(0, 8) !== "https://") { alert("Enter a valid https:// Worker URL."); return; }
+        try {
+          if (endpoint) localStorage.setItem("lvp_sync_endpoint", endpoint); else localStorage.removeItem("lvp_sync_endpoint");
+          if (token) localStorage.setItem("lvp_sync_token", token); else localStorage.removeItem("lvp_sync_token");
+          setTvSyncStatus(endpoint && token ? "Connection saved. Attempting to publish the current match…" : "TV connection cleared.", false);
+          publishLiveDisplay();
+          alert(endpoint && token ? "TV connection saved. Check the status message below the connection settings for the publish result." : "TV connection cleared.");
+        } catch (e) { alert("Could not save TV connection on this device."); }
+      });
 
       // Team name fields
       const setLamb = document.getElementById("setTeamLamb");

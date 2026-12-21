@@ -1,0 +1,7 @@
+name = "lambwath-vs-pelican-display"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-19"
+
+[[kv_namespaces]]
+binding = "LVP_STATE"
+id = "3737b67c160b4d26ae2df322a0741652"
