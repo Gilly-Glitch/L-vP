@@ -73,10 +73,19 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 :fullscreen .fullscreenBtn{opacity:.35}:fullscreen .fullscreenBtn:focus{opacity:1}
 @media(max-width:650px){body{overflow:auto;min-height:100svh}.wrap{padding:76px 10px 58px}.teams{grid-template-columns:1fr 1fr;gap:8px}.divider{display:none}.team{height:clamp(190px,34vh,290px);padding:18px 5px 14px;border-radius:15px;border-top-width:5px}.team h2{font-size:clamp(1.05rem,5.5vw,1.8rem)}.score{font-size:clamp(4.2rem,21vw,7.5rem)}.players{font-size:clamp(.75rem,2.8vw,1rem);gap:3px}.match{margin-bottom:16px}.voiceBtn{top:8px;right:8px}.topline{margin-bottom:12px}.leg{margin-top:10px}.score-caption{letter-spacing:.18em;padding:.35rem .55rem}}
 @media(min-width:1400px){.wrap{padding:4vh 4vw}.team{min-height:48vh;display:flex;flex-direction:column;justify-content:center}}
+/* Community message ticker */
+.messageTicker{display:none;position:fixed;top:0;left:0;right:0;z-index:8;height:clamp(42px,6vh,68px);overflow:hidden;background:linear-gradient(90deg,#071321f5,#17314df5,#071321f5);border-bottom:1px solid #f2bd4b88;box-shadow:0 8px 24px #0008;align-items:center}
+.messageTicker.show{display:flex}
+.messageTicker span{display:inline-block;white-space:nowrap;padding-left:100%;font-size:clamp(1.05rem,2vw,1.65rem);font-weight:900;color:#ffe3a0;letter-spacing:.035em;animation:messageScroll var(--ticker-duration,18s) linear forwards}
+@keyframes messageScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.messageQr{display:none;position:fixed;left:clamp(12px,2vw,28px);bottom:clamp(24px,3vh,42px);z-index:7;padding:10px;border:1px solid #ffffff44;border-radius:14px;background:#071321ed;box-shadow:0 12px 30px #0008;text-align:center}
+.messageQr.show{display:block}.messageQr img{display:block;width:clamp(76px,9vw,118px);height:clamp(76px,9vw,118px);background:#fff;padding:4px;border-radius:5px}
+.messageQr small{display:block;margin-top:6px;color:#f5d78e;font-size:clamp(.55rem,.8vw,.75rem);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:650px){.messageQr{bottom:12px;left:8px}.messageQr img{width:66px;height:66px}.messageTicker{height:42px}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="messageTicker" id="messageTicker" aria-live="polite"><span id="messageTickerText"></span></div>\n<div class="messageQr" id="messageQr"><img id="messageQrImage" alt="Scan to send an inspirational message"><small>Scan to send a message</small></div>\n<div class="wrap">
   <section id="welcome"><div class="brand">Lambwath<span class="vs">VS</span>Pelican</div><div class="sub">Darts night · The Peli Lounge</div>
     <div class="rivals-home" id="rivalsHome">
       <aside class="fixture-panel"><div class="fixture-heading">Rivals · Singles</div><div id="singlesFixtureList"></div></aside>
@@ -118,7 +127,39 @@ function showCursor(){document.documentElement.classList.remove("cursor-hidden")
 showCursor();
 const params=new URLSearchParams(location.search), room=params.get("room")||"lambwath-vs-pelican";
 const endpoint=params.get("api")||"https://l-vp.iangill35.workers.dev";
-const statusEl=document.getElementById("status");
+const statusEl=document.getElementById("status");\nconst messageTicker=document.getElementById("messageTicker"),messageTickerText=document.getElementById("messageTickerText");
+const messageQr=document.getElementById("messageQr");
+const messagePage=new URL("message.html",location.href.split("?")[0]).href+"?room="+encodeURIComponent(room);
+document.getElementById("messageQrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data="+encodeURIComponent(messagePage);
+let currentCommunityMessage=null,messageAnimationTimer=null,messageQueueBusy=false;
+function hideCommunityMessage(){messageTicker.classList.remove("show");messageQr.classList.remove("show");}
+async function playCommunityMessage(){
+ if(messageQueueBusy||!document.getElementById("live").style.display||document.getElementById("live").style.display==="none")return;
+ messageQueueBusy=true;
+ try{
+  if(!currentCommunityMessage){
+   const r=await fetch(endpoint.replace(/\\/$/,"")+"/messages/next?room="+encodeURIComponent(room),{cache:"no-store"});
+   if(!r.ok)throw Error("queue unavailable");
+   const j=await r.json();currentCommunityMessage=j.message;
+  }
+  if(!currentCommunityMessage){hideCommunityMessage();return}
+  const item=currentCommunityMessage;
+  messageTickerText.textContent=item.text;
+  messageTickerText.style.animation="none";void messageTickerText.offsetWidth;
+  const duration=Math.max(12,Math.min(30,8+item.text.length*.16));
+  messageTickerText.style.setProperty("--ticker-duration",duration+"s");
+  messageTickerText.style.animation="messageScroll "+duration+"s linear forwards";
+  messageTicker.classList.add("show");messageQr.classList.add("show");
+  clearTimeout(messageAnimationTimer);
+  messageAnimationTimer=setTimeout(async()=>{
+   try{await fetch(endpoint.replace(/\\/$/,"")+"/messages/ack?room="+encodeURIComponent(room),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id})});currentCommunityMessage=null}
+   catch(e){currentCommunityMessage=null}
+   messageQueueBusy=false;playCommunityMessage();
+  },duration*1000+150);
+ }catch(e){messageQueueBusy=false;hideCommunityMessage()}
+ finally{if(!currentCommunityMessage)messageQueueBusy=false}
+}
+
 const voiceBtn=document.getElementById("voiceBtn");
 const fullscreenBtn=document.getElementById("fullscreenBtn");
 function updateFullscreenButton(){fullscreenBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"}
@@ -183,8 +224,8 @@ function renderRivalsHome(data){
  document.getElementById("homePelScore").textContent=String(totals.pelLegsWon??0);
 }
 function render(data){
- if(!data||!data.live){previousSnapshot=null;renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
- const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";
+ if(!data||!data.live){previousSnapshot=null;renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
+ const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";playCommunityMessage();
  renderTotals(data);renderRivalsHome(data);
  const playerMode=m.appMode==="singles"||m.appMode==="doubles";document.getElementById("lambName").textContent=playerMode?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelName").textContent=playerMode?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
