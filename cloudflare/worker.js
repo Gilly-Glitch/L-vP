@@ -20,7 +20,7 @@ export default {
     if (!env.LVP_STATE) return json({error:"display storage is not configured"},503);
 
     if (path === "/publish" && request.method === "POST") {
-      const token=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+      const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
       if(!env.PUBLISH_TOKEN||token!==env.PUBLISH_TOKEN)return json({error:"unauthorised"},401);
       const length=Number(request.headers.get("Content-Length")||0);
       if(length>16384)return json({error:"payload too large"},413);
@@ -43,7 +43,7 @@ export default {
       if(await env.LVP_STATE.get(rateKey))return json({error:"Please wait a minute before sending another message."},429);
       let body;try{body=await request.json()}catch{return json({error:"Please enter a message."},400)}
       let message=typeof body?.message==="string"?body.message:"";
-      message=message.replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/\\s+/g," ").trim();
+      message=message.replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim();
       if(!message)return json({error:"Please enter a message."},400);
       if(message.length>120)return json({error:"Messages must be 120 characters or fewer."},400);
       const key=queueKey(room),queue=JSON.parse(await env.LVP_STATE.get(key)||"[]");
