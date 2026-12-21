@@ -2390,6 +2390,7 @@
           };
           const payload = {
             live: !!(g && match),
+            gameActive: !!g,
             teamNames: { lamb: teamLamb(), pel: teamPel() },
             totals,
             match: g && match ? {
