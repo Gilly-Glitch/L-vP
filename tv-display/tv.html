@@ -101,17 +101,33 @@ function callDarts(phrase,kind){
   u.lang="en-GB";
   u.rate=kind==="180"?.78:kind==="win"?.82:.88;
   u.pitch=kind==="180"?.62:.72;u.volume=1;
-  u.onerror=event=>{console.warn("TV caller speech error",event.error);statusEl.textContent="Caller audio unavailable · Check TV sound/output settings"};
+  u.onstart=()=>{voiceBtn.textContent="🔊 Caller speaking…";};
+  u.onend=()=>{if(callerEnabled)voiceBtn.textContent="🔊 Caller on · Tap to mute";};
+  u.onerror=event=>{console.warn("TV caller speech error",event.error);voiceBtn.textContent="Caller speech unsupported";};
   synth.resume();
   synth.speak(u);
  }catch(e){console.warn("TV caller unavailable",e)}
+}
+function testTvAudio(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ try{
+  const ctx=new AudioCtx();
+  if(ctx.state==="suspended")ctx.resume();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.0001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.18,ctx.currentTime+.03);
+  gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.28);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.3);
+  setTimeout(()=>ctx.close(),500);
+ }catch(e){console.warn("TV audio test failed",e)}
 }
 voiceBtn.addEventListener("click",()=>{
  if(!("speechSynthesis"in window)){voiceBtn.textContent="Caller unavailable";voiceBtn.disabled=true;return}
  callerEnabled=!callerEnabled;
  voiceBtn.setAttribute("aria-pressed",String(callerEnabled));
- voiceBtn.textContent=callerEnabled?"🔊 Caller on · Tap to mute":"🔊 Enable caller";
- if(callerEnabled){callerVoice=chooseCallerVoice();callDarts("Game on!","normal")}
+ voiceBtn.textContent=callerEnabled?"🔊 Testing audio…":"🔊 Enable caller";
+ if(callerEnabled){testTvAudio();callerVoice=chooseCallerVoice();callDarts("Game on!","normal")}
  else window.speechSynthesis.cancel();
 });
 if("speechSynthesis"in window){chooseCallerVoice();window.speechSynthesis.onvoiceschanged=()=>{callerVoice=chooseCallerVoice()}}else{voiceBtn.textContent="Caller unavailable on this device";voiceBtn.disabled=true;voiceBtn.setAttribute("aria-pressed","false")}
