@@ -2383,14 +2383,15 @@
               if (g && item.id === g.matchId) return total + Number(g.sides[1]?.pointsScored || 0);
               return total;
             }, 0),
-            lambLegsWon: state.matches.filter(item => item.type === "singles" && item.status === "completed" && item.winner === "lamb").length,
-            pelLegsWon: state.matches.filter(item => item.type === "singles" && item.status === "completed" && item.winner === "pel").length,
+            lambLegsWon: state.matches.filter(item => item.status === "completed" && item.winner === "lamb").length,
+            pelLegsWon: state.matches.filter(item => item.status === "completed" && item.winner === "pel").length,
             lambPlayer: g?.sides[0]?.name || state.lambPlayers[0] || "Lambwath",
             pelPlayer: g?.sides[1]?.name || state.pelPlayers[0] || "Pelican"
           };
           const payload = {
             live: !!(g && match),
             gameActive: !!g,
+            matchActive: !!g || state.matches.some(item => ["ready", "playing", "completed"].includes(item.status)),
             teamNames: { lamb: teamLamb(), pel: teamPel() },
             totals,
             match: g && match ? {

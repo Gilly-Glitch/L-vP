@@ -110,15 +110,16 @@ function renderTotals(data){
  const t=data?.totals||data?.match;
  const totals=document.getElementById("matchTotals");
  if(!t){totals.hidden=true;return}
- totals.hidden=!(data?.gameActive||data?.live);
+ totals.hidden=!(data?.matchActive||data?.gameActive||data?.live);
  const singles=t.appMode==="singles";
+ const rivals=t.appMode==="rivals";
+ const legsMode=singles||rivals;
  const playerMode=singles||t.appMode==="doubles";
- totals.hidden=!(data?.gameActive||data?.live);
- document.getElementById("totalsTitle").textContent=singles?"Legs won":"Match totals";
+ document.getElementById("totalsTitle").textContent=legsMode?"Legs won":"Match totals";
  document.getElementById("lambTotalName").textContent=playerMode?(t.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");
  document.getElementById("pelTotalName").textContent=playerMode?(t.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
- document.getElementById("lambTotalValue").textContent=String(singles?(t.lambLegsWon??0):(t.lambTotal??0));
- document.getElementById("pelTotalValue").textContent=String(singles?(t.pelLegsWon??0):(t.pelTotal??0));
+ document.getElementById("lambTotalValue").textContent=String(legsMode?(t.lambLegsWon??0):(t.lambTotal??0));
+ document.getElementById("pelTotalValue").textContent=String(legsMode?(t.pelLegsWon??0):(t.pelTotal??0));
 }
 function render(data){
  if(!data||!data.live){previousSnapshot=null;renderTotals(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
