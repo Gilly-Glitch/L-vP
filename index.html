@@ -2394,6 +2394,16 @@
             matchActive: !!g || state.matches.some(item => ["ready", "playing", "completed"].includes(item.status)),
             teamNames: { lamb: teamLamb(), pel: teamPel() },
             totals,
+            singlesFixtures: state.appMode === "rivals" ? state.matches
+              .filter(item => item.round === 1 && item.type === "singles")
+              .map(item => ({
+                label: item.label || "Singles",
+                lambPlayer: (item.lambPlayers || []).join(" & ") || "Lambwath",
+                pelPlayer: (item.pelPlayers || []).join(" & ") || "Pelican",
+                status: item.status || "pending",
+                winner: item.winner || "",
+                score: item.status === "completed" ? (item.winner === "lamb" ? "1–0" : item.winner === "pel" ? "0–1" : "—") : ""
+              })) : [],
             match: g && match ? {
               label: match.label || match.type || "Live Match",
               round: match.round || null,
