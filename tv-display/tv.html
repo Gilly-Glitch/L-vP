@@ -196,7 +196,8 @@ function setScore(id,key,value){const el=document.getElementById(id);const next=
 function renderTotals(data){
  const t=data?.totals||data?.match;
  if(!t)return;
- const playerMode=t.appMode==="singles"||t.appMode==="doubles";
+ const singles=t.appMode==="singles";
+ const playerMode=singles||t.appMode==="doubles";
  const totals=document.getElementById("matchTotals");totals.hidden=false;
  document.getElementById("totalsTitle").textContent=singles?"Legs won":"Match totals";
  document.getElementById("lambTotalName").textContent=playerMode?(t.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");
