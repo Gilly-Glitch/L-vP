@@ -85,7 +85,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 </style>
 </head>
 <body>
-<div class="messageTicker" id="messageTicker" aria-live="polite"><span id="messageTickerText"></span></div>\n<div class="messageQr" id="messageQr"><img id="messageQrImage" alt="Scan to send an inspirational message"><small>Scan to send a message</small></div>\n<div class="wrap">
+<div class="messageTicker" id="messageTicker" aria-live="polite"><span id="messageTickerText"></span></div>
+<div class="messageQr" id="messageQr"><img id="messageQrImage" alt="Scan to send an inspirational message"><small>Scan to send a message</small></div>
+<div class="wrap">
   <section id="welcome"><div class="brand">Lambwath<span class="vs">VS</span>Pelican</div><div class="sub">Darts night · The Peli Lounge</div>
     <div class="rivals-home" id="rivalsHome">
       <aside class="fixture-panel"><div class="fixture-heading">Rivals · Singles</div><div id="singlesFixtureList"></div></aside>
@@ -127,7 +129,8 @@ function showCursor(){document.documentElement.classList.remove("cursor-hidden")
 showCursor();
 const params=new URLSearchParams(location.search), room=params.get("room")||"lambwath-vs-pelican";
 const endpoint=params.get("api")||"https://l-vp.iangill35.workers.dev";
-const statusEl=document.getElementById("status");\nconst messageTicker=document.getElementById("messageTicker"),messageTickerText=document.getElementById("messageTickerText");
+const statusEl=document.getElementById("status");
+const messageTicker=document.getElementById("messageTicker"),messageTickerText=document.getElementById("messageTickerText");
 const messageQr=document.getElementById("messageQr");
 const messagePage=new URL("message.html",location.href.split("?")[0]).href+"?room="+encodeURIComponent(room);
 document.getElementById("messageQrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data="+encodeURIComponent(messagePage);
