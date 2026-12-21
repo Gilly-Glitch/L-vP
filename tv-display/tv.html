@@ -7,6 +7,8 @@
 :root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;--gold:#f2bd4b;--blue:#69b7ff;--muted:#9fb0c4}
 *{box-sizing:border-box}
 html.cursor-hidden,html.cursor-hidden *{cursor:none!important}
+.voiceBtn,.fullscreenBtn{transition:opacity .2s ease}
+html.cursor-hidden .voiceBtn,html.cursor-hidden .fullscreenBtn{opacity:0;pointer-events:none}
 @keyframes scorePop{0%{transform:scale(1)}35%{transform:scale(1.09);filter:brightness(1.6)}100%{transform:scale(1)}}
 @keyframes winnerGlow{0%,100%{text-shadow:0 0 18px #f2bd4b55}50%{text-shadow:0 0 55px #f2bd4bee}}
 @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
