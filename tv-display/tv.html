@@ -41,6 +41,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .turn{display:inline-block;margin-top:clamp(15px,2.5vh,28px);padding:.8rem 1.8rem;border:1px solid var(--gold);border-radius:999px;background:#f2bd4b18;color:#ffe3a0;font-size:clamp(.95rem,2vw,1.6rem);font-weight:900;letter-spacing:.06em;text-transform:uppercase}
 .winner{margin-top:1.2rem;color:#ffe08a;font-size:clamp(2rem,5vw,4.5rem);font-weight:1000;letter-spacing:.1em;animation:winnerGlow 1.8s infinite}
 .status{position:fixed;bottom:1rem;left:0;right:0;color:#8294aa;font-size:clamp(.65rem,.95vw,.85rem);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.matchTotals{position:fixed;right:clamp(12px,2vw,32px);bottom:clamp(34px,4vh,58px);z-index:4;min-width:clamp(220px,24vw,390px);max-width:34vw;padding:14px 18px;border:1px solid #ffffff35;border-radius:15px;background:linear-gradient(135deg,#101e30f2,#07111df2);box-shadow:0 12px 35px #0009;text-align:left}.totalsTitle{font-size:clamp(.65rem,.9vw,.9rem);font-weight:900;letter-spacing:.24em;color:#b7c5d5;text-transform:uppercase;margin-bottom:9px}.totalRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:clamp(.9rem,1.5vw,1.35rem);font-weight:900}.totalRow+.totalRow{border-top:1px solid #ffffff18}.totalName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.totalRow.lamb .totalName{color:var(--gold)}.totalRow.pel .totalName{color:var(--blue)}.totalValue{font-size:1.35em;font-variant-numeric:tabular-nums;color:#fff}@media(max-width:650px){.matchTotals{right:8px;bottom:48px;min-width:0;max-width:48vw;padding:8px 10px}.totalsTitle{font-size:.58rem}.totalRow{font-size:.72rem;gap:6px}.totalValue{font-size:1.2em}}
 .status.delayed{color:#ffbf69;font-weight:900}
 .voiceBtn{position:fixed;top:1rem;right:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}
 .voiceBtn[aria-pressed="true"]{border-color:#4de08c;color:#8ef0b2}
@@ -64,6 +65,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
     <div class="players"><div id="lambPlayer"></div><div id="pelPlayer"></div></div>
     <div class="leg" id="legInfo"></div>
     <div class="turn" id="currentTurn" hidden></div>
+    <aside class="matchTotals" id="matchTotals" hidden aria-live="polite">
+      <div class="totalsTitle" id="totalsTitle">Match totals</div>
+      <div class="totalRow lamb"><span class="totalName" id="lambTotalName">Lambwath</span><span class="totalValue" id="lambTotalValue">0</span></div>
+      <div class="totalRow pel"><span class="totalName" id="pelTotalName">Pelican</span><span class="totalValue" id="pelTotalValue">0</span></div>
+    </aside>
     <div class="winner" id="winnerBanner" hidden></div>
   </section>
 </div>
@@ -195,6 +201,7 @@ function render(data){
  setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
  document.getElementById("lambPlayer").textContent=m.lambPlayer||m.currentLambPlayer||"";document.getElementById("pelPlayer").textContent=m.pelPlayer||m.currentPelPlayer||"";
  document.getElementById("legInfo").textContent=[m.round?"Round "+m.round:"",m.leg?"Leg "+m.leg:""].filter(Boolean).join(" · ");
+ const totals=document.getElementById("matchTotals");const singles=m.appMode==="singles";totals.hidden=false;document.getElementById("totalsTitle").textContent=singles?"Legs won":"Match totals";document.getElementById("lambTotalName").textContent=singles?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelTotalName").textContent=singles?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");document.getElementById("lambTotalValue").textContent=String(singles?(m.lambLegsWon??0):(m.lambTotal??0));document.getElementById("pelTotalValue").textContent=String(singles?(m.pelLegsWon??0):(m.pelTotal??0));
  const lambTeam=document.getElementById("lambTeam"),pelTeam=document.getElementById("pelTeam");
  const activeLamb=!!m.currentPlayer&&(m.currentPlayer===m.lambPlayer||m.currentPlayer===m.currentLambPlayer);
  const activePel=!!m.currentPlayer&&(m.currentPlayer===m.pelPlayer||m.currentPlayer===m.currentPelPlayer);
