@@ -196,11 +196,11 @@ function setScore(id,key,value){const el=document.getElementById(id);const next=
 function renderTotals(data){
  const t=data?.totals||data?.match;
  if(!t)return;
- const singles=t.appMode==="singles";
+ const playerMode=t.appMode==="singles"||t.appMode==="doubles";
  const totals=document.getElementById("matchTotals");totals.hidden=false;
  document.getElementById("totalsTitle").textContent=singles?"Legs won":"Match totals";
- document.getElementById("lambTotalName").textContent=singles?(t.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");
- document.getElementById("pelTotalName").textContent=singles?(t.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
+ document.getElementById("lambTotalName").textContent=playerMode?(t.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");
+ document.getElementById("pelTotalName").textContent=playerMode?(t.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
  document.getElementById("lambTotalValue").textContent=String(singles?(t.lambLegsWon??0):(t.lambTotal??0));
  document.getElementById("pelTotalValue").textContent=String(singles?(t.pelLegsWon??0):(t.pelTotal??0));
 }
@@ -208,7 +208,7 @@ function render(data){
  if(!data||!data.live){previousSnapshot=null;renderTotals(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
  const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";
  renderTotals(data);
- document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
+ const playerMode=m.appMode==="singles"||m.appMode==="doubles";document.getElementById("lambName").textContent=playerMode?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelName").textContent=playerMode?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
  setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
  document.getElementById("lambPlayer").textContent=m.lambPlayer||m.currentLambPlayer||"";document.getElementById("pelPlayer").textContent=m.pelPlayer||m.currentPelPlayer||"";
