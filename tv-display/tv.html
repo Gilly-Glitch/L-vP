@@ -195,10 +195,12 @@ const previousScores={lamb:null,pel:null};
 function setScore(id,key,value){const el=document.getElementById(id);const next=String(value);if(previousScores[key]!==null&&previousScores[key]!==next){el.classList.remove("changed");void el.offsetWidth;el.classList.add("changed")}previousScores[key]=next;el.textContent=next}
 function renderTotals(data){
  const t=data?.totals||data?.match;
- if(!t)return;
+ const totals=document.getElementById("matchTotals");
+ if(!t){totals.hidden=true;return}
+ totals.hidden=!(data?.gameActive||data?.live);
  const singles=t.appMode==="singles";
  const playerMode=singles||t.appMode==="doubles";
- const totals=document.getElementById("matchTotals");totals.hidden=false;
+ totals.hidden=!(data?.gameActive||data?.live);
  document.getElementById("totalsTitle").textContent=singles?"Legs won":"Match totals";
  document.getElementById("lambTotalName").textContent=playerMode?(t.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");
  document.getElementById("pelTotalName").textContent=playerMode?(t.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
