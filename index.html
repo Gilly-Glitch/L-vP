@@ -1793,6 +1793,62 @@
       gap: 12px;
     }
 
+  
+    /* TV winner celebration: brief, lightweight CSS-only burst */
+    .winner-celebration-overlay {
+      position: fixed; inset: 0; z-index: 99999; pointer-events: none;
+      display: grid; place-items: center; overflow: hidden;
+      background: radial-gradient(circle at center, rgba(255,190,35,.22), rgba(8,12,20,.12) 38%, transparent 72%);
+      animation: winner-screen-flash 3.8s ease-out forwards;
+    }
+    .winner-celebration-title {
+      position: relative; z-index: 2; padding: 18px 34px; text-align: center;
+      color: #fff4c2; font-weight: 900; text-transform: uppercase;
+      letter-spacing: .12em; font-size: clamp(2rem, 7vw, 5.5rem);
+      text-shadow: 0 0 12px #ffb000, 0 0 32px #ff6a00, 0 5px 18px #000;
+      animation: winner-title-impact 3.8s cubic-bezier(.16,.8,.2,1) forwards;
+    }
+    .winner-celebration-title small {
+      display: block; margin-top: 8px; font-size: .32em; letter-spacing: .28em;
+      color: #fff; text-shadow: 0 0 12px #ff8a00;
+    }
+    .winner-celebration-particle {
+      position: absolute; left: 50%; top: 50%; width: var(--size, 9px); height: calc(var(--size, 9px) * 1.7);
+      border-radius: 2px; background: hsl(var(--hue, 42) 100% 58%);
+      box-shadow: 0 0 12px currentColor; opacity: 0;
+      animation: winner-particle 2.8s cubic-bezier(.12,.65,.2,1) var(--delay, 0s) forwards;
+    }
+    .winner-celebration-ring {
+      position: absolute; left: 50%; top: 50%; width: 12vmin; height: 12vmin;
+      border: 5px solid #ffd34d; border-radius: 50%;
+      box-shadow: 0 0 24px #ff8a00, inset 0 0 20px #ff8a00;
+      transform: translate(-50%,-50%) scale(.1); opacity: 0;
+      animation: winner-ring 1.15s ease-out forwards;
+    }
+    @keyframes winner-screen-flash {
+      0% { opacity: 0; } 7% { opacity: 1; } 22% { opacity: .88; }
+      100% { opacity: 0; }
+    }
+    @keyframes winner-title-impact {
+      0% { opacity: 0; transform: scale(.35) rotate(-5deg); }
+      12% { opacity: 1; transform: scale(1.12) rotate(1deg); }
+      20% { transform: scale(1) rotate(0); }
+      78% { opacity: 1; } 100% { opacity: 0; transform: scale(1.06); }
+    }
+    @keyframes winner-particle {
+      0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(0); }
+      9% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--spin, 540deg)) scale(.25); }
+    }
+    @keyframes winner-ring {
+      0% { opacity: .95; transform: translate(-50%,-50%) scale(.1); }
+      100% { opacity: 0; transform: translate(-50%,-50%) scale(8); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .winner-celebration-overlay, .winner-celebration-title,
+      .winner-celebration-particle, .winner-celebration-ring { animation-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -2960,6 +3016,42 @@
       applyScore(score);
     }
 
+
+    // Play the winner burst only on the large-screen scoreboard, and only on a real checkout.
+    function triggerWinnerCelebration(winnerName) {
+      if (!document.body.classList.contains("display-mode")) return;
+      document.getElementById("winnerCelebrationOverlay")?.remove();
+      const overlay = document.createElement("div");
+      overlay.id = "winnerCelebrationOverlay";
+      overlay.className = "winner-celebration-overlay";
+      overlay.setAttribute("aria-hidden", "true");
+      const ring = document.createElement("div");
+      ring.className = "winner-celebration-ring";
+      overlay.appendChild(ring);
+      const title = document.createElement("div");
+      title.className = "winner-celebration-title";
+      title.textContent = winnerName + " WINS!";
+      const sub = document.createElement("small");
+      sub.textContent = "WINNING DART";
+      title.appendChild(sub);
+      overlay.appendChild(title);
+      for (let i = 0; i < 42; i++) {
+        const particle = document.createElement("i");
+        particle.className = "winner-celebration-particle";
+        const angle = (Math.PI * 2 * i) / 42 + (Math.random() - .5) * .22;
+        const distance = 24 + Math.random() * 42;
+        particle.style.setProperty("--dx", (Math.cos(angle) * distance) + "vw");
+        particle.style.setProperty("--dy", (Math.sin(angle) * distance) + "vh");
+        particle.style.setProperty("--hue", String(28 + Math.floor(Math.random() * 38)));
+        particle.style.setProperty("--size", (5 + Math.random() * 9) + "px");
+        particle.style.setProperty("--spin", (180 + Math.random() * 900) + "deg");
+        particle.style.setProperty("--delay", (Math.random() * .12) + "s");
+        overlay.appendChild(particle);
+      }
+      document.body.appendChild(overlay);
+      window.setTimeout(() => overlay.remove(), 4000);
+    }
+
     function applyScore(score) {
       const g = state.game;
       const side = g.sides[g.currentSide];
@@ -3026,6 +3118,7 @@
         const avg = threeDartAvg(side);
         const avgText = avg != null ? avg.toFixed(1) : "—";
         document.getElementById("gameWinnerText").textContent = side.name + " wins!";
+        triggerWinnerCelebration(side.name);
         document.getElementById("gameWinnerSub").textContent =
           "3-dart average: " + avgText +
           (state.appMode === "singles" ? "" : (" · Game point for " + (side.id === "lamb" ? teamLamb() : teamPel())));
