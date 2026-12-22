@@ -2404,6 +2404,16 @@
                 winner: item.winner || "",
                 score: item.status === "completed" ? (item.winner === "lamb" ? "1–0" : item.winner === "pel" ? "0–1" : "—") : ""
               })) : [],
+            doublesFixtures: state.appMode === "rivals" ? state.matches
+              .filter(item => item.round === 2 && item.type === "doubles")
+              .map(item => ({
+                label: item.label || "Doubles",
+                lambPlayer: (item.lambPlayers || []).join(" & ") || "Lambwath",
+                pelPlayer: (item.pelPlayers || []).join(" & ") || "Pelican",
+                status: item.status || "pending",
+                winner: item.winner || "",
+                score: item.status === "completed" ? (item.winner === "lamb" ? "1–0" : item.winner === "pel" ? "0–1" : "—") : ""
+              })) : [],
             match: g && match ? {
               label: match.label || match.type || "Live Match",
               round: match.round || null,
