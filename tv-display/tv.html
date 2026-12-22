@@ -198,10 +198,16 @@ function renderTotals(data){
  document.getElementById("pelTotalValue").textContent=String(legsMode?(t.pelLegsWon??0):(t.pelTotal??0));
 }
 function renderRivalsHome(data){
- const home=document.getElementById("rivalsHome"),fixtures=Array.isArray(data?.singlesFixtures)?data.singlesFixtures:[];
+ const home=document.getElementById("rivalsHome");
+ const singles=Array.isArray(data?.singlesFixtures)?data.singlesFixtures:[];
+ const doubles=Array.isArray(data?.doublesFixtures)?data.doublesFixtures:[];
+ const singlesFinished=singles.length>0&&singles.every(item=>item.status==="completed");
+ const showDoubles=singlesFinished&&doubles.length>0;
+ const fixtures=showDoubles?doubles:singles;
  const enabled=data?.totals?.appMode==="rivals"&&fixtures.length>0;
  home.classList.toggle("has-fixtures",enabled);
  if(!enabled)return;
+ document.querySelector(".fixture-heading").textContent=showDoubles?"Rivals · Doubles":"Rivals · Singles";
  const nextIndex=fixtures.findIndex(item=>item.status!=="completed");
  const list=document.getElementById("singlesFixtureList");list.replaceChildren();
  fixtures.forEach((item,index)=>{
@@ -217,7 +223,6 @@ function renderRivalsHome(data){
   else outcome.textContent="UPCOMING";
   row.append(names,outcome);list.appendChild(row);
  });
-
 }
 function render(data){
  if(!data||!data.live){previousSnapshot=null;renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
