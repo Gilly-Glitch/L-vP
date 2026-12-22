@@ -128,7 +128,7 @@ function render(data){
  const activePel=!!m.currentPlayer&&(m.currentPlayer===m.pelPlayer||m.currentPlayer===m.currentPelPlayer);
  lambTeam.classList.toggle("active",activeLamb&&!m.winner);pelTeam.classList.toggle("active",activePel&&!m.winner);
  const turn=document.getElementById("currentTurn");turn.hidden=!m.currentPlayer||!!m.winner;turn.textContent=m.currentPlayer?(m.turnType==="player"?"\u25cf  Throwing now: ":"\u25cf  Team turn: ")+m.currentPlayer:"";
- const winner=document.getElementById("winnerBanner");winner.hidden=!m.winner;winner.textContent=m.winner?m.winner+" WINS!":"";
+ const winner=document.getElementById("winnerBanner");winner.hidden=!m.winner;winner.textContent=m.winner?String(m.winner).toUpperCase()+" WINS!":"";
  const updatedAt=Number(data.updatedAt||Date.now());const delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"● ")+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
 }
 async function poll(){try{if(!endpoint){statusEl.classList.remove("delayed");statusEl.textContent="Display setup required · waiting for sync connection";return}const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.classList.add("delayed");statusEl.textContent="⚠ SIGNAL DELAYED · Reconnecting to live scoreboard…"}finally{setTimeout(poll,2000)}}
