@@ -25,19 +25,15 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
  .rivals-home.has-fixtures{display:block}
  .fixture-panel{height:100%;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid #ffffff30;border-radius:15px;background:linear-gradient(145deg,#13263df5,#071321f8);box-shadow:0 12px 35px #0007;padding:12px 11px;overflow:hidden}
  .fixture-heading{flex:0 0 auto;text-align:center;font-size:clamp(.68rem,.9vw,.85rem);font-weight:1000;letter-spacing:.14em;text-transform:uppercase;color:#c7d4e3;margin:2px 0 8px;padding-bottom:9px;border-bottom:1px solid #ffffff20}
- #singlesFixtureList{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:space-evenly}
- .fixture-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;justify-items:center;padding:9px 2px;border-top:1px solid #ffffff16;min-height:0}
- .fixture-row:first-of-type{border-top:0}
- .fixture-names{min-width:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;font-size:clamp(.72rem,.95vw,.95rem);font-weight:850;line-height:1.15;overflow:hidden}
+ #singlesFixtureList{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:stretch;gap:6px;padding-top:2px}
+ .fixture-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;justify-items:center;flex:1 1 0;min-height:0;padding:5px 7px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff08}
+ .fixture-names{min-width:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:clamp(.68rem,.9vw,.9rem);font-weight:850;line-height:1.12;overflow:hidden}
  .fixture-names span{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .fixture-names .fixture-vs{color:#9fb0c4;font-size:.62em;letter-spacing:.08em;margin:0;text-align:center}
- .fixture-outcome{text-align:right;white-space:nowrap;font-size:clamp(.62rem,.78vw,.78rem);letter-spacing:.06em;font-weight:1000;color:#b9c8d9}
- .fixture-outcome.done{color:#8fe0ad;font-size:clamp(.8rem,1.1vw,1rem);font-variant-numeric:tabular-nums}
+ .fixture-names .fixture-vs{color:#9fb0c4;font-size:.58em;letter-spacing:.08em;margin:0;text-align:center}
+ .fixture-outcome{align-self:center;justify-self:center;text-align:center;white-space:nowrap;font-size:clamp(.65rem,.85vw,.82rem);letter-spacing:.04em;font-weight:1000;color:#b9c8d9}
+ .fixture-outcome.done{color:#8fe0ad;font-size:clamp(.78rem,1vw,.98rem);font-variant-numeric:tabular-nums}
  .fixture-outcome.next{color:var(--gold)}
-.fixture-outcome{align-self:center;justify-self:center;text-align:center;white-space:nowrap;font-size:clamp(.72rem,1vw,.95rem);font-weight:1000;color:#b9c8d9}
-.fixture-outcome.done{color:#8fe0ad;font-size:clamp(.9rem,1.4vw,1.25rem);font-variant-numeric:tabular-nums}
-.fixture-outcome.next{color:var(--gold)}
-.home-score-panel{text-align:center;padding:clamp(22px,3vw,42px)}
+ .home-score-panel{text-align:center;padding:clamp(22px,3vw,42px)}
 .home-score-title{font-size:clamp(.8rem,1.2vw,1.1rem);font-weight:1000;letter-spacing:.24em;text-transform:uppercase;color:#c7d4e3;margin-bottom:24px}
 .home-score-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 .home-score-team{min-width:0}
@@ -46,7 +42,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .home-score-team:last-child strong{color:var(--blue)}
 .home-score-value{font-size:clamp(4rem,9vw,8rem);font-weight:1000;line-height:1.05;font-variant-numeric:tabular-nums}
 .home-score-vs{font-size:clamp(1rem,2vw,1.6rem);font-weight:1000;color:#aebed0}
-@media(max-width:850px){.rivals-home{left:6px;top:64px;bottom:52px;width:min(220px,34vw)}.fixture-panel{padding:9px 8px}.fixture-row{padding:5px 0}.fixture-names{font-size:clamp(.62rem,2vw,.8rem)}}
+@media(max-width:850px){.rivals-home{left:6px;top:64px;bottom:52px;width:min(220px,34vw)}.fixture-panel{padding:9px 8px}#singlesFixtureList{gap:4px}.fixture-row{padding:4px 5px}.fixture-names{font-size:clamp(.62rem,2vw,.8rem)}}
 
 .scoreboard{display:none;max-width:1700px;margin:auto}
 .topline{display:flex;justify-content:center;align-items:center;gap:.7rem;color:#d7e3f0;font-size:clamp(.75rem,1.3vw,1.1rem);font-weight:900;letter-spacing:.3em;text-transform:uppercase;margin-bottom:clamp(15px,2.5vh,32px)}
