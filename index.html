@@ -3030,7 +3030,7 @@
       overlay.appendChild(ring);
       const title = document.createElement("div");
       title.className = "winner-celebration-title";
-      title.textContent = winnerName + " WINS!";
+      title.textContent = String(winnerName || "").toUpperCase() + " WINS!";
       const sub = document.createElement("small");
       sub.textContent = "WINNING DART";
       title.appendChild(sub);
@@ -3117,7 +3117,7 @@
 
         const avg = threeDartAvg(side);
         const avgText = avg != null ? avg.toFixed(1) : "—";
-        document.getElementById("gameWinnerText").textContent = side.name + " wins!";
+        document.getElementById("gameWinnerText").textContent = String(side.name || "").toUpperCase() + " WINS!";
         triggerWinnerCelebration(side.name);
         document.getElementById("gameWinnerSub").textContent =
           "3-dart average: " + avgText +
@@ -4670,7 +4670,7 @@ function dartsUsedThisTurn() {
             if (state.game.over) {
               document.getElementById("gameWinner").classList.remove("hidden");
               document.getElementById("playArea").classList.add("hidden");
-              document.getElementById("gameWinnerText").textContent = state.game.sides.find(s => s.score === 0)?.name + " wins!" || "Winner!";
+              document.getElementById("gameWinnerText").textContent = (state.game.sides.find(s => s.score === 0)?.name || "WINNER").toUpperCase() + " WINS!";
             } else {
               document.getElementById("gameWinner").classList.add("hidden");
               document.getElementById("playArea").classList.remove("hidden");
