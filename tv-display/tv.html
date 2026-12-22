@@ -128,7 +128,7 @@ const messageQr=document.getElementById("messageQr");
 const messagePage=new URL("message.html",location.href.split("?")[0]).href+"?room="+encodeURIComponent(room);
 document.getElementById("messageQrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data="+encodeURIComponent(messagePage);
 let currentCommunityMessage=null,messageAnimationTimer=null,messageQueueBusy=false;
-function hideCommunityMessage(){messageTicker.classList.remove("show");messageQr.classList.remove("show");}
+function hideCommunityMessage(){messageTicker.classList.remove("show");}
 async function playCommunityMessage(){
  if(messageQueueBusy||!document.getElementById("live").style.display||document.getElementById("live").style.display==="none")return;
  messageQueueBusy=true;
@@ -221,7 +221,7 @@ function renderRivalsHome(data){
  });
 }
 function render(data){
- if(!data||!data.live){previousSnapshot=null;renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
+ if(!data||!data.live){previousSnapshot=null;renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";messageQr.classList.remove("show");hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
  const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";messageQr.classList.add("show");playCommunityMessage();
  renderTotals(data);renderRivalsHome(data);
  const playerMode=m.appMode==="singles"||m.appMode==="doubles";document.getElementById("lambName").textContent=playerMode?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelName").textContent=playerMode?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
