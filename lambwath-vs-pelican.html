@@ -3011,7 +3011,7 @@
 
         const avg = threeDartAvg(side);
         const avgText = avg != null ? avg.toFixed(1) : "—";
-        document.getElementById("gameWinnerText").textContent = side.name + " wins!";
+        document.getElementById("gameWinnerText").textContent = String(side.name || "").toUpperCase() + " WINS!";
         document.getElementById("gameWinnerSub").textContent =
           "3-dart average: " + avgText +
           (state.appMode === "singles" ? "" : (" · Game point for " + (side.id === "lamb" ? teamLamb() : teamPel())));
@@ -4563,7 +4563,7 @@ function dartsUsedThisTurn() {
             if (state.game.over) {
               document.getElementById("gameWinner").classList.remove("hidden");
               document.getElementById("playArea").classList.add("hidden");
-              document.getElementById("gameWinnerText").textContent = state.game.sides.find(s => s.score === 0)?.name + " wins!" || "Winner!";
+              document.getElementById("gameWinnerText").textContent = (state.game.sides.find(s => s.score === 0)?.name || "WINNER").toUpperCase() + " WINS!";
             } else {
               document.getElementById("gameWinner").classList.add("hidden");
               document.getElementById("playArea").classList.remove("hidden");
