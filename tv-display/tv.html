@@ -85,17 +85,20 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 
 /* Winning-dart celebration: added without replacing current TV display features. */
 .winner-celebration-overlay{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 48%,#f2bd4b40 0%,#f2bd4b12 30%,transparent 68%);animation:winner-screen-flash 8.5s ease-out forwards}
+.winner-celebration-overlay::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#1b3553 0%,#0b192b 52%,#030810 100%);opacity:0;animation:winner-blue-return 8.5s ease-in-out forwards}
+.winner-celebration-overlay>*{z-index:1}
 .winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f2bd4b,0 0 55px #ff8a00,0 8px 25px #000;opacity:0;animation:winner-title-impact 8.5s cubic-bezier(.16,.8,.2,1) forwards}
 .winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 4.8s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
 .winner-dartboard{position:absolute;left:50%;top:48%;width:min(48vw,58vh,620px);height:min(48vw,58vh,620px);min-width:280px;min-height:280px;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px #ffbd45aa)}
-.winner-dartboard-shard{transform-box:view-box;transform-origin:300px 300px;animation:winner-dartboard-explode 2.8s cubic-bezier(.12,.7,.18,1) var(--shard-delay,0s) forwards}
+.winner-dartboard-shard{transform-box:view-box;transform-origin:300px 300px;animation:winner-dartboard-explode 5.6s cubic-bezier(.12,.7,.18,1) var(--shard-delay,0s) forwards}
 .winner-dartboard-shard path{stroke:#080d13;stroke-width:3;stroke-linejoin:round}
 @keyframes winner-dartboard-explode{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-rotate)) scale(.72)}}
 @keyframes winner-screen-flash{0%{opacity:0}5%{opacity:1}92%{opacity:1}100%{opacity:0}}
+@keyframes winner-blue-return{0%,10%{opacity:0}30%{opacity:.18}58%{opacity:.72}82%,100%{opacity:1}}
 @keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}6%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}12%{transform:translate(-50%,-50%) scale(.96)}16%,94%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
 @keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
 /* The board itself breaks into radial scoring wedges on impact. */
-@media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-title,.winner-celebration-particle,.winner-dartboard-shard{animation-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-overlay::before,.winner-celebration-title,.winner-celebration-particle,.winner-dartboard-shard{animation-duration:.01ms!important}}
 
 </style>
 </head>
@@ -239,7 +242,7 @@ function triggerWinnerCelebration(winnerName){
  const colours=["#ffe08a","#ff9f43","#ffffff","#69b7ff","#f2bd4b","#ff5d5d"];
  for(let i=0;i<40;i++){
   const particle=document.createElement("i");particle.className="winner-celebration-particle";
-  const angle=i*9*Math.PI/180,distance=170+(i%7)*43;
+  const angle=i*9*Math.PI/180,distance=300+(i%7)*72;
   particle.style.setProperty("--x",(Math.cos(angle)*distance)+"px");particle.style.setProperty("--y",(Math.sin(angle)*distance)+"px");
   particle.style.setProperty("--delay",((i%5)*.025)+"s");particle.style.setProperty("--particle-colour",colours[i%colours.length]);
   overlay.appendChild(particle);
