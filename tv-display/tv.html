@@ -95,7 +95,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 @keyframes winner-dartboard-explode{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-rotate)) scale(.72)}}
 @keyframes winner-screen-flash{0%{opacity:0}5%{opacity:1}65%{opacity:1}100%{opacity:0}}
 @keyframes winner-blue-return{0%{opacity:0}35%{opacity:.85}100%{opacity:1}}
-@keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}6%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}12%{transform:translate(-50%,-50%) scale(.96)}16%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}6%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}12%{transform:translate(-50%,-50%) scale(.96)}16%,88%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
 @keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
 /* The board itself breaks into radial scoring wedges on impact. */
 @media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-overlay::before,.winner-celebration-title,.winner-celebration-particle,.winner-dartboard-shard{animation-duration:.01ms!important}}
@@ -332,7 +332,9 @@ function render(data){
   }
   if(winnerReturnedToWaiting){returnToWaitingScreen();return}
  }
- announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";messageQr.classList.add("show");playCommunityMessage();
+ announceSnapshot(m);
+ if(hasWinner){returnToWaitingScreen();return}
+ document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";messageQr.classList.add("show");playCommunityMessage();
  renderTotals(data);renderRivalsHome(data);
  const playerMode=m.appMode==="singles"||m.appMode==="doubles";document.getElementById("lambName").textContent=playerMode?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelName").textContent=playerMode?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
