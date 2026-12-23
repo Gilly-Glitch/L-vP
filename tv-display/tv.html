@@ -84,18 +84,18 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 @media(max-width:650px){.messageQr{bottom:48px;left:8px}.messageQr img{width:66px;height:66px}.messageTicker{height:42px}}
 
 /* Winning-dart celebration: added without replacing current TV display features. */
-.winner-celebration-overlay{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 48%,#f2bd4b40 0%,#f2bd4b12 30%,transparent 68%);animation:winner-screen-flash 8.5s ease-out forwards}
-.winner-celebration-overlay::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#1b3553 0%,#0b192b 52%,#030810 100%);opacity:0;animation:winner-blue-return 8.5s ease-in-out forwards}
+.winner-celebration-overlay{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 48%,#f2bd4b40 0%,#f2bd4b12 30%,transparent 68%);animation:winner-screen-flash 5.2s ease-out forwards}
+.winner-celebration-overlay::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#1b3553 0%,#0b192b 52%,#030810 100%);opacity:0;animation:winner-blue-return 2.2s ease-out forwards}
 .winner-celebration-overlay>*{z-index:1}
-.winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f2bd4b,0 0 55px #ff8a00,0 8px 25px #000;opacity:0;animation:winner-title-impact 8.5s cubic-bezier(.16,.8,.2,1) forwards}
-.winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 9.6s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
-.winner-dartboard{position:absolute;left:50%;top:48%;width:min(70vw,80vh,760px);height:min(70vw,80vh,760px);min-width:280px;min-height:280px;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px #ffbd45aa)}
-.winner-dartboard-shard{transform-box:view-box;transform-origin:300px 300px;animation:winner-dartboard-explode 5.6s cubic-bezier(.12,.7,.18,1) var(--shard-delay,0s) forwards}
+.winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f2bd4b,0 0 55px #ff8a00,0 8px 25px #000;opacity:0;animation:winner-title-impact 5.2s cubic-bezier(.16,.8,.2,1) forwards}
+.winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 5.0s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
+.winner-dartboard{position:absolute;left:50%;top:48%;width:min(100vw,100vh,1100px);height:min(100vw,100vh,1100px);min-width:280px;min-height:280px;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px #ffbd45aa)}
+.winner-dartboard-shard{transform-box:view-box;transform-origin:300px 300px;animation:winner-dartboard-explode 3.8s cubic-bezier(.12,.7,.18,1) var(--shard-delay,0s) forwards}
 .winner-dartboard-shard path{stroke:#080d13;stroke-width:3;stroke-linejoin:round}
 @keyframes winner-dartboard-explode{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-rotate)) scale(.72)}}
-@keyframes winner-screen-flash{0%{opacity:0}5%{opacity:1}92%{opacity:1}100%{opacity:0}}
-@keyframes winner-blue-return{0%,8%{opacity:0}22%{opacity:.45}42%,100%{opacity:1}}
-@keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}6%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}12%{transform:translate(-50%,-50%) scale(.96)}16%,94%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes winner-screen-flash{0%{opacity:0}5%{opacity:1}65%{opacity:1}100%{opacity:0}}
+@keyframes winner-blue-return{0%{opacity:0}35%{opacity:.85}100%{opacity:1}}
+@keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}6%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}12%{transform:translate(-50%,-50%) scale(.96)}16%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
 @keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
 /* The board itself breaks into radial scoring wedges on impact. */
 @media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-overlay::before,.winner-celebration-title,.winner-celebration-particle,.winner-dartboard-shard{animation-duration:.01ms!important}}
@@ -181,6 +181,7 @@ fullscreenBtn.addEventListener("click",async()=>{try{if(document.fullscreenEleme
 document.addEventListener("fullscreenchange",updateFullscreenButton);document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
 let callerEnabled=false, previousSnapshot=null;
 let winnerReturnKey=null,winnerReturnTimer=null,winnerReturnedToWaiting=false,staleWinnerScoreKey=null;
+let latestLiveWinnerKey=null;
 function scoreStateKey(m){
  return JSON.stringify([m.appMode||"",m.label||m.name||"",m.lambPlayer||m.currentLambPlayer||"",m.pelPlayer||m.currentPelPlayer||"",m.round||"",m.leg||"",m.lambScore??m.lambRemaining??m.scores?.lamb??"",m.pelScore??m.pelRemaining??m.scores?.pel??""]);
 }
@@ -249,7 +250,7 @@ function triggerWinnerCelebration(winnerName){
   overlay.appendChild(particle);
  }
  document.body.appendChild(overlay);
- setTimeout(()=>overlay.remove(),9000);
+ setTimeout(()=>overlay.remove(),5400);
 }
 function announceSnapshot(m){
  const nextWinner=String(m.winner||"");
@@ -307,11 +308,12 @@ function renderRivalsHome(data){
 }
 function render(data){
  if(!data||!data.live){
-  previousSnapshot=null;winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null;
+  latestLiveWinnerKey=null;previousSnapshot=null;winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null;
   renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";messageQr.classList.remove("show");hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return
  }
  let m=data.match||data.game||data;
  let hasWinner=!!m.winner;
+ latestLiveWinnerKey=hasWinner?winnerKey(m):null;
  const scoreKey=scoreStateKey(m);
  if(staleWinnerScoreKey&&scoreKey!==staleWinnerScoreKey)staleWinnerScoreKey=null;
  if(hasWinner&&staleWinnerScoreKey===scoreKey){m={...m,winner:null};hasWinner=false}
@@ -323,7 +325,7 @@ function render(data){
    staleWinnerScoreKey=scoreKey;m={...m,winner:null};hasWinner=false;winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null;
   }else if(key!==winnerReturnKey){
    winnerReturnKey=key;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);
-   winnerReturnTimer=setTimeout(returnToWaitingScreen,9800);
+   winnerReturnTimer=setTimeout(()=>{if(latestLiveWinnerKey===key)returnToWaitingScreen()},5600);
   }
   if(winnerReturnedToWaiting){returnToWaitingScreen();return}
  }
