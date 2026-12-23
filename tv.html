@@ -35,6 +35,16 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#15
 .leg{font-size:clamp(.9rem,1.7vw,1.4rem);color:#aebdd0;margin-top:1.5rem;letter-spacing:.12em;text-transform:uppercase}
 .turn{display:inline-block;margin-top:clamp(18px,3vh,34px);padding:.85rem 2rem;border:2px solid var(--gold);border-radius:999px;background:rgba(243,183,53,.12);color:#ffe09a;font-size:clamp(1rem,2.3vw,1.8rem);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 .winner{margin-top:1.5rem;color:#ffe08a;font-size:clamp(2rem,5vw,4.5rem);font-weight:1000;letter-spacing:.08em;animation:winnerGlow 1.8s ease-in-out infinite}
+/* Winning-dart explosion: independent overlay, leaving the scoreboard layout intact. */
+.winner-celebration-overlay{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 48%,#f3b73540 0%,#f3b73512 30%,transparent 68%);animation:winner-screen-flash .95s ease-out forwards}
+.winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f3b735,0 0 55px #ff8a00,0 8px 25px #000;opacity:0;animation:winner-title-impact 2.8s cubic-bezier(.16,.8,.2,1) forwards}
+.winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 1.65s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
+.winner-celebration-ring{position:absolute;left:50%;top:48%;width:8vw;height:8vw;min-width:90px;min-height:90px;border:clamp(3px,.5vw,7px) solid #ffe08a;border-radius:50%;transform:translate(-50%,-50%) scale(.1);box-shadow:0 0 35px #ffb52e,inset 0 0 25px #ffb52e;animation:winner-ring 1.15s ease-out forwards}
+@keyframes winner-screen-flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(.96)}42%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
+@keyframes winner-ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(13)}}
+@media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-title,.winner-celebration-particle,.winner-celebration-ring{animation-duration:.01ms!important}}
 .status{position:fixed;bottom:1.1rem;left:0;right:0;color:#8293a8;font-size:clamp(.7rem,1vw,.9rem);letter-spacing:.08em}
 .status.delayed{color:#ffbf69;font-weight:900}
 .voiceBtn{position:fixed;top:1rem;right:1rem;background:#17283d;color:#fff;border:1px solid #52657d;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.75rem,1.2vw,1rem);font-weight:700;cursor:pointer}
@@ -95,21 +105,38 @@ voiceBtn.addEventListener("click",()=>{
  else window.speechSynthesis.cancel();
 });
 if("speechSynthesis"in window){chooseCallerVoice();window.speechSynthesis.onvoiceschanged=()=>{callerVoice=chooseCallerVoice()}}else{voiceBtn.textContent="Caller unavailable on this device";voiceBtn.disabled=true;voiceBtn.setAttribute("aria-pressed","false")}
+function triggerWinnerCelebration(winnerName){
+ document.getElementById("winnerCelebrationOverlay")?.remove();
+ const overlay=document.createElement("div");overlay.id="winnerCelebrationOverlay";overlay.className="winner-celebration-overlay";overlay.setAttribute("aria-hidden","true");
+ const ring=document.createElement("div");ring.className="winner-celebration-ring";overlay.appendChild(ring);
+ const title=document.createElement("h1");title.className="winner-celebration-title";title.textContent=String(winnerName||"WINNER").toUpperCase()+" WINS!";overlay.appendChild(title);
+ const colours=["#ffe08a","#ff9f43","#ffffff","#69b7ff","#f3b735","#ff5d5d"];
+ for(let i=0;i<36;i++){
+  const particle=document.createElement("i");particle.className="winner-celebration-particle";
+  const angle=i*10*Math.PI/180,distance=180+(i%6)*42;
+  particle.style.setProperty("--x",(Math.cos(angle)*distance)+"px");particle.style.setProperty("--y",(Math.sin(angle)*distance)+"px");
+  particle.style.setProperty("--delay",((i%5)*.025)+"s");particle.style.setProperty("--particle-colour",colours[i%colours.length]);
+  overlay.appendChild(particle);
+ }
+ document.body.appendChild(overlay);
+ setTimeout(()=>overlay.remove(),3100);
+}
 function announceSnapshot(m){
  const next={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:m.winner||"",player:m.currentPlayer||""};
- if(!previousSnapshot){callDarts("Game on!","normal")}
- else {
-  if(next.winner&&next.winner!==previousSnapshot.winner){callDarts("Game shot! "+next.winner+" wins!","win")}
-  else {
-   const lambDelta=previousSnapshot.lamb-next.lamb,pelDelta=previousSnapshot.pel-next.pel;
-   const delta=Math.max(lambDelta,pelDelta);
-   if(delta>0&&delta<=180){
-    const scorer=(lambDelta>0?"Lambwath":"Pelican");
-    if(delta===180)callDarts("One hundred and eighty!","180");
-    else callDarts((previousSnapshot.player||scorer)+" scores "+delta,"normal");
-   }
+ if(previousSnapshot&&next.winner&&next.winner!==previousSnapshot.winner){
+  const side=String(next.winner).toLowerCase();
+  const winnerName=side==="lamb"?(m.lambPlayer||"Lambwath"):side==="pel"?(m.pelPlayer||"Pelican"):next.winner;
+  triggerWinnerCelebration(winnerName);
+  callDarts("Game shot! "+winnerName+" wins!","win");
+ }else if(previousSnapshot){
+  const lambDelta=previousSnapshot.lamb-next.lamb,pelDelta=previousSnapshot.pel-next.pel;
+  const delta=Math.max(lambDelta,pelDelta);
+  if(delta>0&&delta<=180){
+   const scorer=(lambDelta>0?"Lambwath":"Pelican");
+   if(delta===180)callDarts("One hundred and eighty!","180");
+   else callDarts((previousSnapshot.player||scorer)+" scores "+delta,"normal");
   }
- }
+ }else callDarts("Game on!","normal");
  previousSnapshot=next;
 }
 function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remaining"]??match?.scores?.[side];return Number.isFinite(Number(v))?v:"—"}
