@@ -201,7 +201,7 @@ function triggerWinnerCelebration(winnerName){
 }
 function announceSnapshot(m){
  const nextWinner=String(m.winner||"");
- if(previousSnapshot&&nextWinner&&nextWinner!==previousSnapshot.winner){
+ if(nextWinner&&(!previousSnapshot||nextWinner!==previousSnapshot.winner)){
   const winnerName=nextWinner.toLowerCase()==="lamb"?(m.lambPlayer||"Lambwath"):nextWinner.toLowerCase()==="pel"?(m.pelPlayer||"Pelican"):nextWinner;
   triggerWinnerCelebration(winnerName);
   callDarts("win");
