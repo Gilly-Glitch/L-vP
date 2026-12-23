@@ -2444,7 +2444,9 @@
             pelPlayer: g?.sides[1]?.name || state.pelPlayers[0] || "Pelican"
           };
           const payload = {
-            live: !!(g && match),
+            // The game object is the authoritative signal that a leg is live.
+            // A missing match-list lookup must not leave the TV stuck on its welcome screen.
+            live: !!g,
             gameActive: !!g,
             matchActive: !!g || state.matches.some(item => ["ready", "playing", "completed"].includes(item.status)),
             teamNames: { lamb: teamLamb(), pel: teamPel() },
@@ -2469,9 +2471,9 @@
                 winner: item.winner || "",
                 score: item.status === "completed" ? (item.winner === "lamb" ? "1–0" : item.winner === "pel" ? "0–1" : "—") : ""
               })) : [],
-            match: g && match ? {
-              label: match.label || match.type || "Live Match",
-              round: match.round || null,
+            match: g ? {
+              label: (match && (match.label || match.type)) || "Live Match",
+              round: match?.round || null,
               leg: state.singlesLeg || null,
               lambScore: g.sides[0] ? g.sides[0].score : null,
               pelScore: g.sides[1] ? g.sides[1].score : null,
