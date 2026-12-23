@@ -64,16 +64,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .leg{font-size:clamp(.8rem,1.4vw,1.2rem);font-weight:800;color:#9fb0c4;margin-top:1.1rem;letter-spacing:.2em;text-transform:uppercase}
 .turn{display:inline-block;margin-top:clamp(15px,2.5vh,28px);padding:.8rem 1.8rem;border:1px solid var(--gold);border-radius:999px;background:#f2bd4b18;color:#ffe3a0;font-size:clamp(.95rem,2vw,1.6rem);font-weight:900;letter-spacing:.06em;text-transform:uppercase}
 .winner{margin-top:1.2rem;color:#ffe08a;font-size:clamp(2rem,5vw,4.5rem);font-weight:1000;letter-spacing:.1em;animation:winnerGlow 1.8s infinite}
-/* Full-screen winning-dart celebration, isolated from the live scoreboard layout. */
-.winner-celebration-overlay{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 48%,#f2bd4b35 0%,#f2bd4b12 28%,transparent 66%);animation:winner-screen-flash .95s ease-out forwards}
-.winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;transform:translate(-50%,-50%) scale(.35);margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f2bd4b,0 0 55px #ff8a00,0 8px 25px #000;animation:winner-title-impact 2.8s cubic-bezier(.16,.8,.2,1) forwards}
-.winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 1.65s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
-.winner-celebration-ring{position:absolute;left:50%;top:48%;width:8vw;height:8vw;min-width:90px;min-height:90px;border:clamp(3px,.5vw,7px) solid #ffe08a;border-radius:50%;transform:translate(-50%,-50%) scale(.1);box-shadow:0 0 35px #ffb52e,inset 0 0 25px #ffb52e;animation:winner-ring 1.15s ease-out forwards}
-@keyframes winner-screen-flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
-@keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(.96)}42%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
-@keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
-@keyframes winner-ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(13)}}
-@media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-title,.winner-celebration-particle,.winner-celebration-ring{animation-duration:.01ms!important}}
 .status{position:fixed;bottom:1rem;left:0;right:0;color:#8294aa;font-size:clamp(.65rem,.95vw,.85rem);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .matchTotals{position:fixed;right:clamp(12px,2vw,32px);bottom:clamp(34px,4vh,58px);z-index:4;min-width:clamp(220px,24vw,390px);max-width:34vw;padding:14px 18px;border:1px solid #ffffff35;border-radius:15px;background:linear-gradient(135deg,#101e30f2,#07111df2);box-shadow:0 12px 35px #0009;text-align:left}.totalsTitle{font-size:clamp(.65rem,.9vw,.9rem);font-weight:900;letter-spacing:.24em;color:#b7c5d5;text-transform:uppercase;margin-bottom:9px}.totalRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:clamp(.9rem,1.5vw,1.35rem);font-weight:900}.totalRow+.totalRow{border-top:1px solid #ffffff18}.totalName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.totalRow.lamb .totalName{color:var(--gold)}.totalRow.pel .totalName{color:var(--blue)}.totalValue{font-size:1.35em;font-variant-numeric:tabular-nums;color:#fff}@media(max-width:650px){.matchTotals{right:8px;bottom:48px;min-width:0;max-width:48vw;padding:8px 10px}.totalsTitle{font-size:.58rem}.totalRow{font-size:.72rem;gap:6px}.totalValue{font-size:1.2em}}
 .status.delayed{color:#ffbf69;font-weight:900}
@@ -182,30 +172,8 @@ voiceBtn.addEventListener("click",()=>{
  voiceBtn.textContent=callerEnabled?"🔊 Caller on · Tap to mute":"🔊 Enable caller";
  statusEl.textContent=callerEnabled?"Caller enabled · Voice clips are not configured.":"Caller muted.";
 });
-function triggerWinnerCelebration(winnerName){
- document.getElementById("winnerCelebrationOverlay")?.remove();
- const overlay=document.createElement("div");overlay.id="winnerCelebrationOverlay";overlay.className="winner-celebration-overlay";overlay.setAttribute("aria-hidden","true");
- const ring=document.createElement("div");ring.className="winner-celebration-ring";overlay.appendChild(ring);
- const title=document.createElement("h1");title.className="winner-celebration-title";title.textContent=String(winnerName||"WINNER").toUpperCase()+" WINS!";overlay.appendChild(title);
- const colours=["#ffe08a","#ff9f43","#ffffff","#69b7ff","#f2bd4b","#ff5d5d"];
- for(let i=0;i<36;i++){
-  const particle=document.createElement("i");particle.className="winner-celebration-particle";
-  const angle=(i*10)*Math.PI/180,distance=180+(i%6)*42;particle.style.setProperty("--x",(Math.cos(angle)*distance)+"px");particle.style.setProperty("--y",(Math.sin(angle)*distance)+"px");
-  particle.style.setProperty("--delay",((i%5)*.025)+"s");particle.style.setProperty("--particle-colour",colours[i%colours.length]);
-  overlay.appendChild(particle);
- }
- document.body.appendChild(overlay);
- setTimeout(()=>overlay.remove(),3100);
-}
-function announceSnapshot(m,data){
- const nextWinner=m.winner||"";
- if(previousSnapshot&&nextWinner&&nextWinner!==previousSnapshot.winner){
-  const isLamb=String(nextWinner).toLowerCase()==="lamb";
-  const isPel=String(nextWinner).toLowerCase()==="pel";
-  const winnerName=isLamb?(m.lambPlayer||data?.teamNames?.lamb||"Lambwath"):isPel?(m.pelPlayer||data?.teamNames?.pel||"Pelican"):nextWinner;
-  triggerWinnerCelebration(winnerName);
- }
- previousSnapshot={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:nextWinner,player:m.currentPlayer||""};
+function announceSnapshot(m){
+ previousSnapshot={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:m.winner||"",player:m.currentPlayer||""};
 }
 function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remaining"]??match?.scores?.[side];return Number.isFinite(Number(v))?v:"—"}
 const previousScores={lamb:null,pel:null};
@@ -254,7 +222,7 @@ function renderRivalsHome(data){
 }
 function render(data){
  if(!data||!data.live){previousSnapshot=null;renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";messageQr.classList.remove("show");hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
- const m=data.match||data.game||data;announceSnapshot(m,data);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";messageQr.classList.add("show");playCommunityMessage();
+ const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";messageQr.classList.add("show");playCommunityMessage();
  renderTotals(data);renderRivalsHome(data);
  const playerMode=m.appMode==="singles"||m.appMode==="doubles";document.getElementById("lambName").textContent=playerMode?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelName").textContent=playerMode?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
