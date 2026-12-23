@@ -180,10 +180,11 @@ function updateFullscreenButton(){fullscreenBtn.textContent=(document.fullscreen
 fullscreenBtn.addEventListener("click",async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{statusEl.textContent="This TV browser does not support webpage full screen. Try the browser full-screen option."}}}catch(e){statusEl.textContent="Full screen is blocked by this TV browser. Use its browser menu to hide the toolbar if available."}updateFullscreenButton()});
 document.addEventListener("fullscreenchange",updateFullscreenButton);document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
 let callerEnabled=false, previousSnapshot=null;
-let winnerReturnKey=null,winnerReturnTimer=null,winnerReturnedToWaiting=false;
-function winnerKey(m){
- return JSON.stringify([String(m.winner||""),m.appMode||"",m.label||m.name||"",m.lambPlayer||m.currentLambPlayer||"",m.pelPlayer||m.currentPelPlayer||"",m.round||"",m.leg||"",m.lambScore??m.lambRemaining??m.scores?.lamb??"",m.pelScore??m.pelRemaining??m.scores?.pel??""]);
+let winnerReturnKey=null,winnerReturnTimer=null,winnerReturnedToWaiting=false,staleWinnerScoreKey=null;
+function scoreStateKey(m){
+ return JSON.stringify([m.appMode||"",m.label||m.name||"",m.lambPlayer||m.currentLambPlayer||"",m.pelPlayer||m.currentPelPlayer||"",m.round||"",m.leg||"",m.lambScore??m.lambRemaining??m.scores?.lamb??"",m.pelScore??m.pelRemaining??m.scores?.pel??""]);
 }
+function winnerKey(m){return JSON.stringify([String(m.winner||""),scoreStateKey(m)]);}
 function returnToWaitingScreen(){
  winnerReturnedToWaiting=true;
  document.getElementById("welcome").style.display="block";
@@ -311,13 +312,15 @@ function render(data){
  }
  let m=data.match||data.game||data;
  let hasWinner=!!m.winner;
+ const scoreKey=scoreStateKey(m);
+ if(staleWinnerScoreKey&&scoreKey!==staleWinnerScoreKey)staleWinnerScoreKey=null;
+ if(hasWinner&&staleWinnerScoreKey===scoreKey){m={...m,winner:null};hasWinner=false}
  if(!hasWinner){winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null}
  else{
   const key=winnerKey(m);
   if(winnerReturnedToWaiting&&key!==winnerReturnKey){
-   // A changed scoreline after the winner screen means a new leg/match has started.
-   // Clear the stale winner flag locally so the live scoreboard can resume.
-   m={...m,winner:null};hasWinner=false;winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null;
+   // The scoreline changed after the winner screen: treat the old winner as stale.
+   staleWinnerScoreKey=scoreKey;m={...m,winner:null};hasWinner=false;winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null;
   }else if(key!==winnerReturnKey){
    winnerReturnKey=key;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);
    winnerReturnTimer=setTimeout(returnToWaitingScreen,9800);
