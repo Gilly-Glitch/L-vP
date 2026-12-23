@@ -174,6 +174,19 @@ function updateFullscreenButton(){fullscreenBtn.textContent=(document.fullscreen
 fullscreenBtn.addEventListener("click",async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{statusEl.textContent="This TV browser does not support webpage full screen. Try the browser full-screen option."}}}catch(e){statusEl.textContent="Full screen is blocked by this TV browser. Use its browser menu to hide the toolbar if available."}updateFullscreenButton()});
 document.addEventListener("fullscreenchange",updateFullscreenButton);document.addEventListener("webkitfullscreenchange",updateFullscreenButton);
 let callerEnabled=false, previousSnapshot=null;
+let winnerReturnKey=null,winnerReturnTimer=null,winnerReturnedToWaiting=false;
+function winnerKey(m){
+ return JSON.stringify([String(m.winner||""),m.appMode||"",m.label||m.name||"",m.lambPlayer||m.currentLambPlayer||"",m.pelPlayer||m.currentPelPlayer||"",m.round||"",m.leg||""]);
+}
+function returnToWaitingScreen(){
+ winnerReturnedToWaiting=true;
+ document.getElementById("welcome").style.display="block";
+ document.getElementById("live").style.display="none";
+ document.getElementById("matchTotals").hidden=true;
+ messageQr.classList.remove("show");hideCommunityMessage();
+ statusEl.classList.remove("delayed");
+ statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";
+}
 function callDarts(kind,value){
  if(!callerEnabled)return;
  // Voice announcements are paused until a built-in caller is added.
@@ -255,8 +268,22 @@ function renderRivalsHome(data){
  });
 }
 function render(data){
- if(!data||!data.live){previousSnapshot=null;renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";messageQr.classList.remove("show");hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return}
- const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";messageQr.classList.add("show");playCommunityMessage();
+ if(!data||!data.live){
+  previousSnapshot=null;winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null;
+  renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";messageQr.classList.remove("show");hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return
+ }
+ const m=data.match||data.game||data;
+ const hasWinner=!!m.winner;
+ if(!hasWinner){winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null}
+ else{
+  const key=winnerKey(m);
+  if(key!==winnerReturnKey){
+   winnerReturnKey=key;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);
+   winnerReturnTimer=setTimeout(returnToWaitingScreen,10500);
+  }
+  if(winnerReturnedToWaiting){returnToWaitingScreen();return}
+ }
+ announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";messageQr.classList.add("show");playCommunityMessage();
  renderTotals(data);renderRivalsHome(data);
  const playerMode=m.appMode==="singles"||m.appMode==="doubles";document.getElementById("lambName").textContent=playerMode?(m.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");document.getElementById("pelName").textContent=playerMode?(m.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
