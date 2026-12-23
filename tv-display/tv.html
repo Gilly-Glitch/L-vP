@@ -82,6 +82,18 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .messageQr.show{display:block}.messageQr img{display:block;width:clamp(76px,9vw,118px);height:clamp(76px,9vw,118px);background:#fff;padding:4px;border-radius:5px}
 .messageQr small{display:block;margin-top:6px;color:#f5d78e;font-size:clamp(.55rem,.8vw,.75rem);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 @media(max-width:650px){.messageQr{bottom:48px;left:8px}.messageQr img{width:66px;height:66px}.messageTicker{height:42px}}
+
+/* Winning-dart celebration: added without replacing current TV display features. */
+.winner-celebration-overlay{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 48%,#f2bd4b40 0%,#f2bd4b12 30%,transparent 68%);animation:winner-screen-flash .95s ease-out forwards}
+.winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f2bd4b,0 0 55px #ff8a00,0 8px 25px #000;opacity:0;animation:winner-title-impact 2.8s cubic-bezier(.16,.8,.2,1) forwards}
+.winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 1.65s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
+.winner-celebration-ring{position:absolute;left:50%;top:48%;width:8vw;height:8vw;min-width:90px;min-height:90px;border:clamp(3px,.5vw,7px) solid #ffe08a;border-radius:50%;transform:translate(-50%,-50%) scale(.1);box-shadow:0 0 35px #ffb52e,inset 0 0 25px #ffb52e;animation:winner-ring 1.15s ease-out forwards}
+@keyframes winner-screen-flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(.96)}42%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
+@keyframes winner-ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(13)}}
+@media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-title,.winner-celebration-particle,.winner-celebration-ring{animation-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -172,8 +184,30 @@ voiceBtn.addEventListener("click",()=>{
  voiceBtn.textContent=callerEnabled?"🔊 Caller on · Tap to mute":"🔊 Enable caller";
  statusEl.textContent=callerEnabled?"Caller enabled · Voice clips are not configured.":"Caller muted.";
 });
+function triggerWinnerCelebration(winnerName){
+ document.getElementById("winnerCelebrationOverlay")?.remove();
+ const overlay=document.createElement("div");overlay.id="winnerCelebrationOverlay";overlay.className="winner-celebration-overlay";overlay.setAttribute("aria-hidden","true");
+ const ring=document.createElement("div");ring.className="winner-celebration-ring";overlay.appendChild(ring);
+ const title=document.createElement("h1");title.className="winner-celebration-title";title.textContent=String(winnerName||"WINNER").toUpperCase()+" WINS!";overlay.appendChild(title);
+ const colours=["#ffe08a","#ff9f43","#ffffff","#69b7ff","#f2bd4b","#ff5d5d"];
+ for(let i=0;i<40;i++){
+  const particle=document.createElement("i");particle.className="winner-celebration-particle";
+  const angle=i*9*Math.PI/180,distance=170+(i%7)*43;
+  particle.style.setProperty("--x",(Math.cos(angle)*distance)+"px");particle.style.setProperty("--y",(Math.sin(angle)*distance)+"px");
+  particle.style.setProperty("--delay",((i%5)*.025)+"s");particle.style.setProperty("--particle-colour",colours[i%colours.length]);
+  overlay.appendChild(particle);
+ }
+ document.body.appendChild(overlay);
+ setTimeout(()=>overlay.remove(),3100);
+}
 function announceSnapshot(m){
- previousSnapshot={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:m.winner||"",player:m.currentPlayer||""};
+ const nextWinner=String(m.winner||"");
+ if(nextWinner&&(!previousSnapshot||nextWinner!==previousSnapshot.winner)){
+  const winnerName=nextWinner.toLowerCase()==="lamb"?(m.lambPlayer||"Lambwath"):nextWinner.toLowerCase()==="pel"?(m.pelPlayer||"Pelican"):nextWinner;
+  triggerWinnerCelebration(winnerName);
+  callDarts("win");
+ }
+ previousSnapshot={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:nextWinner,player:m.currentPlayer||""};
 }
 function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remaining"]??match?.scores?.[side];return Number.isFinite(Number(v))?v:"—"}
 const previousScores={lamb:null,pel:null};
