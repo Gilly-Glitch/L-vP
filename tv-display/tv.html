@@ -87,6 +87,14 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .winner-celebration-overlay{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 48%,#f2bd4b40 0%,#f2bd4b12 30%,transparent 68%);animation:winner-screen-flash 5.2s ease-out forwards}
 .winner-celebration-overlay::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#1b3553 0%,#0b192b 52%,#030810 100%);opacity:0;animation:winner-blue-return 2.2s ease-out forwards}
 .winner-celebration-overlay>*{z-index:1}
+.winner-flames{position:absolute;z-index:1;left:50%;top:48%;width:min(145vw,145vh,1500px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);opacity:0;mix-blend-mode:screen;filter:blur(9px) saturate(1.55);animation:winner-flame-burst 4.2s cubic-bezier(.12,.72,.18,1) forwards}
+.winner-flames::before,.winner-flames::after{content:"";position:absolute;inset:0;border-radius:50%}
+.winner-flames::before{background:radial-gradient(ellipse at 50% 50%,transparent 0 24%,#ffdc6b00 30%,#ffb52b99 39%,#ff5a16cc 47%,#c51b0acc 56%,transparent 70%),conic-gradient(from 4deg at 50% 50%,transparent 0deg,#ff6a1a99 17deg,transparent 35deg,#ffd15caa 57deg,transparent 77deg,#e52b0dbb 104deg,transparent 128deg,#ff9b26bb 151deg,transparent 177deg,#ffcf58aa 203deg,transparent 224deg,#ec3512bb 249deg,transparent 270deg,#ff8b20aa 294deg,transparent 318deg,#ffd15caa 342deg,transparent 360deg);filter:blur(15px);animation:winner-flame-flicker .22s steps(2,end) infinite alternate}
+.winner-flames::after{inset:8%;background:radial-gradient(ellipse at 50% 50%,transparent 0 31%,#fff1a455 39%,#ffb52b99 46%,#f04413aa 55%,transparent 69%),radial-gradient(ellipse at 50% 5%,#ffb52b99,transparent 38%),radial-gradient(ellipse at 95% 50%,#ff5a1699,transparent 36%),radial-gradient(ellipse at 5% 50%,#ff5a1699,transparent 36%);filter:blur(24px);animation:winner-flame-flicker .31s steps(2,end) infinite alternate-reverse}
+.winner-dartboard{z-index:2}
+.winner-celebration-title,.winner-celebration-particle{z-index:3}
+@keyframes winner-flame-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.42)}9%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{opacity:.92;transform:translate(-50%,-50%) scale(1.18)}70%{opacity:.78;transform:translate(-50%,-50%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}}
+@keyframes winner-flame-flicker{from{opacity:.72;transform:scale(.97) rotate(-2deg)}to{opacity:1;transform:scale(1.04) rotate(2deg)}}
 .winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f2bd4b,0 0 55px #ff8a00,0 8px 25px #000;opacity:0;animation:winner-title-impact 5.2s cubic-bezier(.16,.8,.2,1) forwards}
 .winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 5.0s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
 .winner-dartboard{position:absolute;left:50%;top:48%;width:min(100vw,100vh,1100px);height:min(100vw,100vh,1100px);min-width:280px;min-height:280px;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px #ffbd45aa)}
@@ -208,6 +216,7 @@ voiceBtn.addEventListener("click",()=>{
 function triggerWinnerCelebration(winnerName){
  document.getElementById("winnerCelebrationOverlay")?.remove();
  const overlay=document.createElement("div");overlay.id="winnerCelebrationOverlay";overlay.className="winner-celebration-overlay";overlay.setAttribute("aria-hidden","true");
+ const flames=document.createElement("div");flames.className="winner-flames";flames.setAttribute("aria-hidden","true");overlay.appendChild(flames);
  const board=document.createElementNS("http://www.w3.org/2000/svg","svg");
  board.setAttribute("viewBox","0 0 600 600");board.setAttribute("aria-hidden","true");board.classList.add("winner-dartboard");
  const ns="http://www.w3.org/2000/svg";
