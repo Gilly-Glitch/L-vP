@@ -182,7 +182,7 @@ document.addEventListener("fullscreenchange",updateFullscreenButton);document.ad
 let callerEnabled=false, previousSnapshot=null;
 let winnerReturnKey=null,winnerReturnTimer=null,winnerReturnedToWaiting=false;
 function winnerKey(m){
- return JSON.stringify([String(m.winner||""),m.appMode||"",m.label||m.name||"",m.lambPlayer||m.currentLambPlayer||"",m.pelPlayer||m.currentPelPlayer||"",m.round||"",m.leg||""]);
+ return JSON.stringify([String(m.winner||""),m.appMode||"",m.label||m.name||"",m.lambPlayer||m.currentLambPlayer||"",m.pelPlayer||m.currentPelPlayer||"",m.round||"",m.leg||"",m.lambScore??m.lambRemaining??m.scores?.lamb??"",m.pelScore??m.pelRemaining??m.scores?.pel??""]);
 }
 function returnToWaitingScreen(){
  winnerReturnedToWaiting=true;
@@ -309,12 +309,16 @@ function render(data){
   previousSnapshot=null;winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null;
   renderTotals(data);renderRivalsHome(data);document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";messageQr.classList.remove("show");hideCommunityMessage();statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Awaiting next leg or match";return
  }
- const m=data.match||data.game||data;
- const hasWinner=!!m.winner;
+ let m=data.match||data.game||data;
+ let hasWinner=!!m.winner;
  if(!hasWinner){winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null}
  else{
   const key=winnerKey(m);
-  if(key!==winnerReturnKey){
+  if(winnerReturnedToWaiting&&key!==winnerReturnKey){
+   // A changed scoreline after the winner screen means a new leg/match has started.
+   // Clear the stale winner flag locally so the live scoreboard can resume.
+   m={...m,winner:null};hasWinner=false;winnerReturnKey=null;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);winnerReturnTimer=null;
+  }else if(key!==winnerReturnKey){
    winnerReturnKey=key;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);
    winnerReturnTimer=setTimeout(returnToWaitingScreen,9800);
   }
