@@ -87,12 +87,15 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .winner-celebration-overlay{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 48%,#f2bd4b40 0%,#f2bd4b12 30%,transparent 68%);animation:winner-screen-flash 8.5s ease-out forwards}
 .winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f2bd4b,0 0 55px #ff8a00,0 8px 25px #000;opacity:0;animation:winner-title-impact 8.5s cubic-bezier(.16,.8,.2,1) forwards}
 .winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 4.8s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
-.winner-celebration-ring{position:absolute;left:50%;top:48%;width:8vw;height:8vw;min-width:90px;min-height:90px;border:clamp(3px,.5vw,7px) solid #ffe08a;border-radius:50%;transform:translate(-50%,-50%) scale(.1);box-shadow:0 0 35px #ffb52e,inset 0 0 25px #ffb52e;animation:winner-ring 2.4s ease-out forwards}
+.winner-dartboard{position:absolute;left:50%;top:48%;width:min(48vw,58vh,620px);height:min(48vw,58vh,620px);min-width:280px;min-height:280px;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px #ffbd45aa)}
+.winner-dartboard-shard{transform-box:view-box;transform-origin:300px 300px;animation:winner-dartboard-explode 2.8s cubic-bezier(.12,.7,.18,1) var(--shard-delay,0s) forwards}
+.winner-dartboard-shard path{stroke:#080d13;stroke-width:3;stroke-linejoin:round}
+@keyframes winner-dartboard-explode{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-rotate)) scale(.72)}}
 @keyframes winner-screen-flash{0%{opacity:0}5%{opacity:1}92%{opacity:1}100%{opacity:0}}
 @keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}6%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}12%{transform:translate(-50%,-50%) scale(.96)}16%,94%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
 @keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
-@keyframes winner-ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(13)}}
-@media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-title,.winner-celebration-particle,.winner-celebration-ring{animation-duration:.01ms!important}}
+/* The board itself breaks into radial scoring wedges on impact. */
+@media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-title,.winner-celebration-particle,.winner-dartboard-shard{animation-duration:.01ms!important}}
 
 </style>
 </head>
@@ -200,7 +203,38 @@ voiceBtn.addEventListener("click",()=>{
 function triggerWinnerCelebration(winnerName){
  document.getElementById("winnerCelebrationOverlay")?.remove();
  const overlay=document.createElement("div");overlay.id="winnerCelebrationOverlay";overlay.className="winner-celebration-overlay";overlay.setAttribute("aria-hidden","true");
- const ring=document.createElement("div");ring.className="winner-celebration-ring";overlay.appendChild(ring);
+ const board=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ board.setAttribute("viewBox","0 0 600 600");board.setAttribute("aria-hidden","true");board.classList.add("winner-dartboard");
+ const ns="http://www.w3.org/2000/svg";
+ const polar=(r,a)=>[300+Math.cos(a)*r,300+Math.sin(a)*r];
+ const sectorPath=(r1,r2,a1,a2)=>{
+  const p1=polar(r2,a1),p2=polar(r2,a2),p3=polar(r1,a2),p4=polar(r1,a1);
+  const large=a2-a1>Math.PI?1:0;
+  if(r1===0)return "M 300 300 L "+p1.join(" ")+" A "+r2+" "+r2+" 0 "+large+" 1 "+p2.join(" ")+" Z";
+  return "M "+p1.join(" ")+" A "+r2+" "+r2+" 0 "+large+" 1 "+p2.join(" ")+" L "+p3.join(" ")+" A "+r1+" "+r1+" 0 "+large+" 0 "+p4.join(" ")+" Z";
+ };
+ const bands=[{inner:270,outer:298,kind:"double"},{inner:160,outer:270,kind:"single"},{inner:140,outer:160,kind:"triple"},{inner:38,outer:140,kind:"inner"},{inner:0,outer:38,kind:"bull"}];
+ for(let i=0;i<20;i++){
+  const group=document.createElementNS(ns,"g");group.classList.add("winner-dartboard-shard");
+  const a1=(-Math.PI/2)+(i*Math.PI/10)+.006,a2=(-Math.PI/2)+((i+1)*Math.PI/10)-.006;
+  const mid=(a1+a2)/2,dist=125+(i%4)*34;
+  group.style.setProperty("--shard-x",(Math.cos(mid)*dist)+"px");
+  group.style.setProperty("--shard-y",(Math.sin(mid)*dist)+"px");
+  group.style.setProperty("--shard-rotate",((i%2?1:-1)*(18+(i%5)*9))+"deg");
+  group.style.setProperty("--shard-delay",(i%4)*.018+"s");
+  for(const band of bands){
+   const path=document.createElementNS(ns,"path");
+   path.setAttribute("d",sectorPath(band.inner,band.outer,a1,a2));
+   const alternate=i%2===0;
+   let fill;
+   if(band.kind==="double"||band.kind==="triple")fill=alternate?"#d82f36":"#15965b";
+   else if(band.kind==="bull")fill=alternate?"#d82f36":"#15965b";
+   else fill=alternate?"#111820":"#e7dfc8";
+   path.setAttribute("fill",fill);group.appendChild(path);
+  }
+  board.appendChild(group);
+ }
+ overlay.appendChild(board);
  const title=document.createElement("h1");title.className="winner-celebration-title";title.textContent=String(winnerName||"WINNER").toUpperCase()+" WINS!";overlay.appendChild(title);
  const colours=["#ffe08a","#ff9f43","#ffffff","#69b7ff","#f2bd4b","#ff5d5d"];
  for(let i=0;i<40;i++){
