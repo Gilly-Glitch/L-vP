@@ -89,12 +89,12 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .winner-celebration-overlay>*{z-index:1}
 .winner-celebration-title{position:absolute;left:50%;top:50%;width:94%;margin:0;text-align:center;color:#fff4c8;font-size:clamp(2.5rem,8vw,7.5rem);font-weight:1000;letter-spacing:.07em;text-shadow:0 0 18px #f2bd4b,0 0 55px #ff8a00,0 8px 25px #000;opacity:0;animation:winner-title-impact 8.5s cubic-bezier(.16,.8,.2,1) forwards}
 .winner-celebration-particle{position:absolute;left:50%;top:48%;width:clamp(7px,.8vw,13px);height:clamp(7px,.8vw,13px);border-radius:2px;background:var(--particle-colour,#ffd36b);box-shadow:0 0 15px currentColor;opacity:0;animation:winner-particle 9.6s cubic-bezier(.12,.65,.2,1) var(--delay,0s) forwards}
-.winner-dartboard{position:absolute;left:50%;top:48%;width:min(48vw,58vh,620px);height:min(48vw,58vh,620px);min-width:280px;min-height:280px;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px #ffbd45aa)}
+.winner-dartboard{position:absolute;left:50%;top:48%;width:min(70vw,80vh,760px);height:min(70vw,80vh,760px);min-width:280px;min-height:280px;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px #ffbd45aa)}
 .winner-dartboard-shard{transform-box:view-box;transform-origin:300px 300px;animation:winner-dartboard-explode 5.6s cubic-bezier(.12,.7,.18,1) var(--shard-delay,0s) forwards}
 .winner-dartboard-shard path{stroke:#080d13;stroke-width:3;stroke-linejoin:round}
 @keyframes winner-dartboard-explode{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-rotate)) scale(.72)}}
 @keyframes winner-screen-flash{0%{opacity:0}5%{opacity:1}92%{opacity:1}100%{opacity:0}}
-@keyframes winner-blue-return{0%,10%{opacity:0}30%{opacity:.18}58%{opacity:.72}82%,100%{opacity:1}}
+@keyframes winner-blue-return{0%,8%{opacity:0}22%{opacity:.45}42%,100%{opacity:1}}
 @keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}6%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}12%{transform:translate(-50%,-50%) scale(.96)}16%,94%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
 @keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
 /* The board itself breaks into radial scoring wedges on impact. */
@@ -220,7 +220,7 @@ function triggerWinnerCelebration(winnerName){
  for(let i=0;i<20;i++){
   const group=document.createElementNS(ns,"g");group.classList.add("winner-dartboard-shard");
   const a1=(-Math.PI/2)+(i*Math.PI/10)+.006,a2=(-Math.PI/2)+((i+1)*Math.PI/10)-.006;
-  const mid=(a1+a2)/2,dist=125+(i%4)*34;
+  const mid=(a1+a2)/2;\n  const edgeDistance=Math.min((window.innerWidth/2)/Math.max(.001,Math.abs(Math.cos(mid))),(window.innerHeight/2)/Math.max(.001,Math.abs(Math.sin(mid))));\n  const boardRadius=Math.min(window.innerWidth*.35,window.innerHeight*.4,380);\n  const dist=Math.max(180,edgeDistance-boardRadius+70);
   group.style.setProperty("--shard-x",(Math.cos(mid)*dist)+"px");
   group.style.setProperty("--shard-y",(Math.sin(mid)*dist)+"px");
   group.style.setProperty("--shard-rotate",((i%2?1:-1)*(18+(i%5)*9))+"deg");
@@ -242,7 +242,7 @@ function triggerWinnerCelebration(winnerName){
  const colours=["#ffe08a","#ff9f43","#ffffff","#69b7ff","#f2bd4b","#ff5d5d"];
  for(let i=0;i<40;i++){
   const particle=document.createElement("i");particle.className="winner-celebration-particle";
-  const angle=i*9*Math.PI/180,distance=300+(i%7)*72;
+  const angle=i*9*Math.PI/180,distance=Math.hypot(window.innerWidth,window.innerHeight)*.72+(i%7)*45;
   particle.style.setProperty("--x",(Math.cos(angle)*distance)+"px");particle.style.setProperty("--y",(Math.sin(angle)*distance)+"px");
   particle.style.setProperty("--delay",((i%5)*.025)+"s");particle.style.setProperty("--particle-colour",colours[i%colours.length]);
   overlay.appendChild(particle);
@@ -316,7 +316,7 @@ function render(data){
   const key=winnerKey(m);
   if(key!==winnerReturnKey){
    winnerReturnKey=key;winnerReturnedToWaiting=false;clearTimeout(winnerReturnTimer);
-   winnerReturnTimer=setTimeout(returnToWaitingScreen,10500);
+   winnerReturnTimer=setTimeout(returnToWaitingScreen,9800);
   }
   if(winnerReturnedToWaiting){returnToWaitingScreen();return}
  }
