@@ -71,7 +71,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .winner-celebration-ring{position:absolute;left:50%;top:48%;width:8vw;height:8vw;min-width:90px;min-height:90px;border:clamp(3px,.5vw,7px) solid #ffe08a;border-radius:50%;transform:translate(-50%,-50%) scale(.1);box-shadow:0 0 35px #ffb52e,inset 0 0 25px #ffb52e;animation:winner-ring 1.15s ease-out forwards}
 @keyframes winner-screen-flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 @keyframes winner-title-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(.96)}42%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
-@keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + cos(var(--angle))*var(--distance)),calc(-50% + sin(var(--angle))*var(--distance))) rotate(620deg) scale(.15)}}
+@keyframes winner-particle{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(620deg) scale(.15)}}
 @keyframes winner-ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(13)}}
 @media(prefers-reduced-motion:reduce){.winner-celebration-overlay,.winner-celebration-title,.winner-celebration-particle,.winner-celebration-ring{animation-duration:.01ms!important}}
 .status{position:fixed;bottom:1rem;left:0;right:0;color:#8294aa;font-size:clamp(.65rem,.95vw,.85rem);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
@@ -190,7 +190,7 @@ function triggerWinnerCelebration(winnerName){
  const colours=["#ffe08a","#ff9f43","#ffffff","#69b7ff","#f2bd4b","#ff5d5d"];
  for(let i=0;i<36;i++){
   const particle=document.createElement("i");particle.className="winner-celebration-particle";
-  particle.style.setProperty("--angle",(i*10)+"deg");particle.style.setProperty("--distance",(180+(i%6)*42)+"px");
+  const angle=(i*10)*Math.PI/180,distance=180+(i%6)*42;particle.style.setProperty("--x",(Math.cos(angle)*distance)+"px");particle.style.setProperty("--y",(Math.sin(angle)*distance)+"px");
   particle.style.setProperty("--delay",((i%5)*.025)+"s");particle.style.setProperty("--particle-colour",colours[i%colours.length]);
   overlay.appendChild(particle);
  }
