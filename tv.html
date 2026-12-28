@@ -128,8 +128,20 @@ function setScore(id,key,value){const el=document.getElementById(id);const next=
 let lastKillerEventId=0;
 function escapeDisplay(value){const d=document.createElement("div");d.textContent=String(value??"");return d.innerHTML}
 function render(data){
- if(!data||!data.live){previousSnapshot=null;document.getElementById("welcome").style.display="block";document.getElementById("live").style.display="none";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
- const m=data.match||data.game||data;announceSnapshot(m);document.getElementById("welcome").style.display="none";document.getElementById("live").style.display="block";
+ const welcome=document.getElementById("welcome"),live=document.getElementById("live"),killerLive=document.getElementById("killerLive");
+ if(!data||!data.live){previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display="block";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
+ const m=data.match||data.game||data;
+ if(data.mode==="killer"||m.mode==="killer"){
+  previousSnapshot=null;welcome.style.display="none";live.style.display="none";killerLive.style.display="block";
+  document.getElementById("killerTarget").textContent=m.target===null||m.target===undefined?"—":String(m.target);
+  document.getElementById("killerTurn").textContent=m.winner?m.winner.toUpperCase()+" WINS!":("THROWING NOW · "+(m.currentPlayer||""));
+  document.getElementById("killerBoard").innerHTML=(m.players||[]).map(p=>'<div class="killer-tv-player '+(p.name===m.currentPlayer&&!p.eliminated&&!m.winner?'current ':'')+(p.eliminated?'eliminated':'')+'"><div class="killer-tv-name">'+escapeDisplay(p.name)+'</div><div class="killer-tv-hearts">'+(p.eliminated?'☠':('♥ '.repeat(Math.max(0,Math.min(3,Number(p.lives)||0))).trim()+'♡ '.repeat(Math.max(0,3-(Number(p.lives)||0))).trim())+'</div><div class="killer-tv-status">'+(p.eliminated?'ELIMINATED':(p.name===m.currentPlayer?'UP NOW':'IN THE GAME'))+'</div></div>').join("");
+  const eventId=Number(m.eventId)||0;
+  if(eventId>lastKillerEventId&&m.event){lastKillerEventId=eventId;const isWinner=String(m.event).startsWith("winner:");const who=isWinner?String(m.event).slice(7):String(m.event);callDarts(isWinner?"Game shot! "+who+" wins Killer!":who+" has been eliminated!","win");const overlay=document.createElement("div");overlay.className="killer-overlay";const strong=document.createElement("strong");strong.textContent=isWinner?who.toUpperCase()+" WINS!":"KILLER!";overlay.appendChild(strong);document.body.appendChild(overlay);setTimeout(()=>overlay.remove(),1900)}
+  const updatedAt=Number(data.updatedAt||Date.now()),delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"☠ ")+(m.winner?"KILLER GAME COMPLETE":"KILLER MODE · LIVE")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
+  return;
+ }
+ killerLive.style.display="none";announceSnapshot(m);welcome.style.display="none";live.style.display="block";
  document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
  setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
