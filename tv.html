@@ -47,6 +47,25 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#15
 .killer-tv-player.current{border-color:#ff5268;box-shadow:0 0 30px #ff234c55;animation:killerPulse 1.8s infinite}.killer-tv-player.eliminated{opacity:.22;filter:grayscale(1);transform:scale(.96)}
 .killer-tv-name{font-size:clamp(1.2rem,2.6vw,2.5rem);font-weight:1000;overflow-wrap:anywhere}.killer-tv-hearts{font-size:clamp(1.5rem,3vw,3rem);letter-spacing:.12em;color:#ff5268;margin-top:8px}.killer-tv-status{font-size:clamp(.8rem,1.4vw,1.2rem);color:#c3aeb3;margin-top:8px;letter-spacing:.14em}
 .killer-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#7d1029ee,#10050af5 70%);animation:killerFlash 1.8s ease-out forwards}.killer-overlay strong{font-size:clamp(4rem,13vw,12rem);font-weight:1000;letter-spacing:.12em;color:#fff;text-shadow:0 0 25px #ff244f,0 0 90px #ff003c;animation:killerImpact 1.7s cubic-bezier(.16,.8,.2,1)}
+
+/* Killer is a standalone arena presentation, not a variation of the VS scoreboard. */
+body.killer-mode{background:radial-gradient(ellipse at 50% 20%,#35101b 0%,#160811 48%,#050307 100%)}
+body.killer-mode .wrap{max-width:none;width:100%;padding:clamp(18px,3vh,44px) clamp(16px,3vw,56px)}
+body.killer-mode #killerLive{max-width:1900px;min-height:82vh;display:flex;flex-direction:column;justify-content:center}
+body.killer-mode .killer-top{font-size:clamp(2rem,5vw,5rem);letter-spacing:.22em;color:#ff405f;margin-bottom:1.5vh;text-shadow:0 0 35px #ff174d88}
+body.killer-mode .killer-target-caption{color:#e7a7b2;font-weight:900}
+body.killer-mode .killer-target{display:inline-block;min-width:min(48vw,650px);padding:0 5vw .04em;margin:1.5vh auto 0;border:2px solid #a52a48;border-radius:28px;background:linear-gradient(145deg,#32101d99,#09060b);box-shadow:0 0 65px #ed174333,inset 0 0 45px #ed174322;color:#fff;font-size:clamp(8rem,25vw,22rem)}
+body.killer-mode .killer-turn{display:table;margin:2.5vh auto 0;padding:.65em 1.5em;border:1px solid #ff5268;border-radius:12px;background:#7c142c55;color:#fff;letter-spacing:.12em}
+body.killer-mode .killer-board{grid-template-columns:repeat(auto-fit,minmax(min(300px,28%),1fr));gap:clamp(12px,1.8vw,28px);margin-top:4vh}
+body.killer-mode .killer-tv-player{border:1px solid #713044;border-top:5px solid #9b2945;border-radius:14px;background:linear-gradient(145deg,#25101a,#0b080d);padding:clamp(16px,2.2vw,34px);box-shadow:0 12px 35px #0008}
+body.killer-mode .killer-tv-player.current{border-color:#ff5268;border-top-color:#ff5268;background:linear-gradient(145deg,#501329,#170912);box-shadow:0 0 42px #ff234c66}
+body.killer-mode .killer-tv-player.eliminated{border-color:#34252b;background:#100d10}
+body.killer-mode .killer-tv-name{font-size:clamp(1.5rem,3vw,3rem);letter-spacing:.04em}
+body.killer-mode .killer-tv-hearts{font-size:clamp(2rem,3.5vw,3.8rem);margin-top:14px}
+body.killer-mode .killer-tv-status{font-size:clamp(.9rem,1.5vw,1.35rem);font-weight:900;letter-spacing:.2em;margin-top:14px}
+body.killer-mode .status{color:#d58b9a}
+@media(max-width:650px){body.killer-mode .wrap{padding:70px 10px 58px}body.killer-mode #killerLive{min-height:75vh}body.killer-mode .killer-target{min-width:75vw;border-radius:16px}body.killer-mode .killer-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:3vh}body.killer-mode .killer-tv-player{padding:12px 6px;border-radius:12px}}
+
 @keyframes killerPulse{50%{box-shadow:0 0 55px #ff234c99}}@keyframes killerFlash{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}@keyframes killerImpact{0%{transform:scale(.2);opacity:0}20%{transform:scale(1.12);opacity:1}35%,75%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
 
 
@@ -55,7 +74,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#15
 <body>
 <div class="wrap">
   <section id="welcome"><div class="brand">Lambwath<span class="vs">VS</span>Pelican</div><div class="sub">Darts night · The Peli Lounge</div></section>
-  <section id="killerLive"><div class="killer-top">☠ KILLER MODE ☠</div><div class="killer-target-caption">CURRENT TARGET</div><div id="killerTarget" class="killer-target">—</div><div id="killerTurn" class="killer-turn"></div><div id="killerBoard" class="killer-board"></div></section>
+  <section id="killerLive"><div class="killer-top">☠ KILLER ☠</div><div class="killer-target-caption">CURRENT TARGET</div><div id="killerTarget" class="killer-target">—</div><div id="killerTurn" class="killer-turn"></div><div id="killerBoard" class="killer-board"></div></section>
   <section id="live" class="scoreboard">
     <div class="topline"><span class="liveDot"></span>Live darts scoreboard</div>
     <div class="match" id="matchTitle">LIVE MATCH</div>
@@ -129,10 +148,10 @@ let lastKillerEventId=0;
 function escapeDisplay(value){const d=document.createElement("div");d.textContent=String(value??"");return d.innerHTML}
 function render(data){
  const welcome=document.getElementById("welcome"),live=document.getElementById("live"),killerLive=document.getElementById("killerLive");
- if(!data||!data.live){previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display="block";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
+ if(!data||!data.live){document.body.classList.remove("killer-mode");previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display="block";statusEl.classList.remove("delayed");statusEl.textContent="Lambwath vs Pelican · Waiting for the next match";return}
  const m=data.match||data.game||data;
  if(data.mode==="killer"||m.mode==="killer"){
-  previousSnapshot=null;welcome.style.display="none";live.style.display="none";killerLive.style.display="block";
+  document.body.classList.add("killer-mode");previousSnapshot=null;welcome.style.display="none";live.style.display="none";killerLive.style.display="block";
   document.getElementById("killerTarget").textContent=m.target===null||m.target===undefined?"—":String(m.target);
   document.getElementById("killerTurn").textContent=m.winner?m.winner.toUpperCase()+" WINS!":("THROWING NOW · "+(m.currentPlayer||""));
   document.getElementById("killerBoard").innerHTML=(m.players||[]).map(p=>{const lives=p.eliminated?"☠":("♥ ".repeat(Math.max(0,Math.min(3,Number(p.lives)||0))).trim()+" "+ "♡ ".repeat(Math.max(0,3-(Number(p.lives)||0))).trim()).trim();return '<div class="killer-tv-player '+(p.name===m.currentPlayer&&!p.eliminated&&!m.winner?'current ':'')+(p.eliminated?'eliminated':'')+'"><div class="killer-tv-name">'+escapeDisplay(p.name)+'</div><div class="killer-tv-hearts">'+lives+'</div><div class="killer-tv-status">'+(p.eliminated?'ELIMINATED':(p.name===m.currentPlayer?'UP NOW':'IN THE GAME'))+'</div></div>'}).join("");
@@ -141,7 +160,7 @@ function render(data){
   const updatedAt=Number(data.updatedAt||Date.now()),delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"☠ ")+(m.winner?"KILLER GAME COMPLETE":"KILLER MODE · LIVE")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
   return;
  }
- killerLive.style.display="none";announceSnapshot(m);welcome.style.display="none";live.style.display="block";
+ document.body.classList.remove("killer-mode");killerLive.style.display="none";announceSnapshot(m);welcome.style.display="none";live.style.display="block";
  document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
  setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
