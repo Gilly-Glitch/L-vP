@@ -782,6 +782,13 @@
     }
 
   
+
+    .killer-player-inputs{display:grid;gap:8px}.killer-player-inputs input{width:100%}
+    .killer-phone-card{border:1px solid #7b2634;background:linear-gradient(145deg,#251018,#10131d 70%)}
+    .killer-phone-heading{text-align:center;color:#ff5268;font-size:1.8rem;font-weight:1000;letter-spacing:.22em}.killer-phone-heading small{display:block;color:#c7aeb4;font-size:.65rem;letter-spacing:.12em;margin-top:4px}
+    .killer-target-label{text-align:center;color:#b8a7ad;letter-spacing:.18em;font-size:.75rem;margin-top:18px}.killer-phone-target{text-align:center;color:#fff;font-size:4rem;font-weight:1000;line-height:1.1;text-shadow:0 0 25px #ff234c66}
+    .killer-turn-label{text-align:center;color:#ff8b9b;font-weight:800;margin:8px 0 14px}.killer-phone-players{display:grid;gap:6px}
+    .killer-phone-player{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:#ffffff0b;border:1px solid #ffffff16}.killer-phone-player.active{border-color:#ff5268;background:#ff29451b}.killer-phone-player.out{opacity:.35;text-decoration:line-through}.killer-hearts{color:#ff5268;letter-spacing:.15em;font-size:1.1rem}.killer-result{text-align:center;min-height:28px;margin-top:10px;color:#ff9aaa;font-weight:800}
     .history-wrap {
       position: relative;
     }
@@ -1970,6 +1977,7 @@
   <div id="setupScreen">
     <div class="card">
       <div class="app-mode-toggle">
+        <button type="button" class="app-mode-btn" data-appmode="killer">Killer</button>
         <button type="button" class="app-mode-btn active" data-appmode="rivals">Rivals</button>
         <button type="button" class="app-mode-btn" data-appmode="singles">Singles</button>
         <button type="button" class="app-mode-btn" data-appmode="doubles">Doubles</button>
@@ -2044,6 +2052,14 @@
         <button class="btn btn-primary" id="startSinglesBtn" style="margin-top:16px;">Start Singles</button>
       </div>
 
+
+      <div id="killerSetup" class="hidden">
+        <p style="font-size:.92rem;color:var(--muted);text-align:center;margin:8px 0 14px;">Add as many players as you like. Everyone starts with 3 lives.</p>
+        <div id="killerPlayerInputs" class="killer-player-inputs"><input type="text" placeholder="Player 1" autocomplete="off"><input type="text" placeholder="Player 2" autocomplete="off"></div>
+        <button type="button" class="btn btn-secondary" id="killerAddPlayer" style="width:100%;margin-top:10px;">＋ Add another player</button>
+        <button type="button" class="btn btn-secondary" id="killerRandomise" style="width:100%;margin-top:8px;">Randomise order</button>
+        <button type="button" class="btn btn-primary" id="killerStart" style="width:100%;margin-top:12px;">Start Killer</button>
+      </div>
       <div id="doublesSetup" class="hidden">
         <p style="font-size:0.9rem;color:var(--muted);margin-bottom:12px;text-align:center;">
           Enter four players for doubles (2 vs 2)
@@ -2311,6 +2327,15 @@
     </div>
   </div>
 
+
+  <div id="killerPlayScreen" class="hidden"><div class="card killer-phone-card">
+    <div class="killer-phone-heading">KILLER<small>LAST SCORE SETS THE TARGET</small></div>
+    <div class="killer-target-label">CURRENT TARGET</div><div id="killerPhoneTarget" class="killer-phone-target">—</div>
+    <div id="killerTurnLabel" class="killer-turn-label"></div><div id="killerPhonePlayers" class="killer-phone-players"></div>
+    <label for="killerScoreInput" style="margin-top:18px;">Score hit (0–180)</label><input id="killerScoreInput" type="number" min="0" max="180" step="1" inputmode="numeric" placeholder="Enter score" style="font-size:1.5rem;text-align:center;">
+    <button id="killerSubmitScore" class="btn btn-primary" style="width:100%;margin-top:10px;">Submit score</button><div id="killerResult" class="killer-result" aria-live="polite"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><button id="killerUndo" class="btn btn-secondary" style="flex:1;">Undo</button><button id="killerEnd" class="btn btn-secondary" style="flex:1;">End game</button></div>
+  </div></div>
   <script>
     // ==================== STATE ====================
     const state = {
@@ -2319,6 +2344,7 @@
       matches: [],
       currentMatchId: null,
       game: null,
+      killerGame: null,
       assignMatchId: null,
       selectedLamb: [],
       selectedPel: [],
@@ -2362,6 +2388,7 @@
           matches: state.matches,
           currentMatchId: state.currentMatchId,
           game: state.game,
+          killerGame: state.killerGame,
           savedAt: Date.now()
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -2427,7 +2454,11 @@
         displayPublishTimer = setTimeout(() => {
           const g = state.game;
           const match = g && state.matches.find(x => x.id === g.matchId);
-          const payload = g && match ? {
+          const kg = state.killerGame;
+          const payload = kg ? {
+            live:true,mode:"killer",teamNames:{lamb:"Killer",pel:"Killer"},
+            match:{mode:"killer",label:"KILLER",target:kg.target,currentPlayer:kg.players[kg.currentIndex]?.name||"",players:kg.players.map(p=>({name:p.name,lives:p.lives,eliminated:!!p.eliminated})),winner:kg.winner||"",completed:!!kg.winner,event:kg.lastEvent||"",eventId:kg.eventId||0}
+          } : g && match ? {
             live: true,
             teamNames: { lamb: teamLamb(), pel: teamPel() },
             match: {
@@ -2474,6 +2505,7 @@
         state.matches = data.matches;
         state.currentMatchId = data.currentMatchId || null;
         state.game = data.game || null;
+        state.killerGame = data.killerGame || null;
         return true;
       } catch (e) {
         console.warn("Could not load state", e);
@@ -4079,15 +4111,21 @@ function dartsUsedThisTurn() {
         const rivals = document.getElementById("rivalsSetup");
         const singles = document.getElementById("singlesSetup");
         const doubles = document.getElementById("doublesSetup");
+        const killer = document.getElementById("killerSetup");
         const title = document.getElementById("appTitle");
         const sub = document.querySelector(".subtitle");
         if (rivals) rivals.classList.add("hidden");
         if (singles) singles.classList.add("hidden");
         if (doubles) doubles.classList.add("hidden");
+        if (killer) killer.classList.add("hidden");
         if (state.appMode === "singles") {
           if (singles) singles.classList.remove("hidden");
           if (title) title.textContent = "Singles";
           if (sub) sub.textContent = "1 vs 1";
+        } else if (state.appMode === "killer") {
+          if (killer) killer.classList.remove("hidden");
+          if (title) title.textContent = "Killer";
+          if (sub) sub.textContent = "Last score sets the target";
         } else if (state.appMode === "doubles") {
           if (doubles) doubles.classList.remove("hidden");
           if (title) title.textContent = "Doubles";
@@ -4645,10 +4683,27 @@ function dartsUsedThisTurn() {
       }
     });
 
+
+    // ==================== KILLER MODE ====================
+    let killerUndoStack=[];
+    const killerInputs=document.getElementById("killerPlayerInputs");
+    document.getElementById("killerAddPlayer")?.addEventListener("click",()=>{const n=killerInputs.querySelectorAll("input").length+1;const el=document.createElement("input");el.type="text";el.placeholder="Player "+n;el.autocomplete="off";el.autocapitalize="words";killerInputs.appendChild(el);el.focus()});
+    document.getElementById("killerRandomise")?.addEventListener("click",()=>{const names=Array.from(killerInputs.querySelectorAll("input")).map(x=>x.value.trim()).filter(Boolean);for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}killerInputs.querySelectorAll("input").forEach((x,i)=>x.value=names[i]||"")});
+    function killerNextActive(from){const ps=state.killerGame.players;for(let step=1;step<=ps.length;step++){const i=(from+step)%ps.length;if(!ps[i].eliminated)return i}return from}
+    function killerRender(){const k=state.killerGame;if(!k)return;document.getElementById("killerPhoneTarget").textContent=k.target===null?"—":k.target;const current=k.players[k.currentIndex];document.getElementById("killerTurnLabel").textContent=k.winner?"🏆 "+k.winner+" WINS!":"THROWING: "+(current?.name||"");document.getElementById("killerPhonePlayers").innerHTML=k.players.map((p,i)=>'<div class="killer-phone-player '+(i===k.currentIndex&&!k.winner?'active ':'')+(p.eliminated?'out':'')+'"><strong>'+escapeHtml(p.name)+'</strong><span class="killer-hearts">'+(p.eliminated?'ELIMINATED':('♥ '.repeat(p.lives).trim()+'♡ '.repeat(3-p.lives)).trim())+'</span></div>').join("");document.getElementById("killerSubmitScore").disabled=!!k.winner;document.getElementById("killerScoreInput").disabled=!!k.winner;document.getElementById("killerResult").textContent=k.result||"";publishLiveDisplay()}
+    function killerSnapshot(){killerUndoStack.push(JSON.stringify(state.killerGame));if(killerUndoStack.length>30)killerUndoStack.shift()}
+    document.getElementById("killerStart")?.addEventListener("click",()=>{const names=Array.from(killerInputs.querySelectorAll("input")).map(x=>x.value.trim()).filter(Boolean);if(names.length<2){alert("Add at least two players to start Killer.");return}state.killerGame={players:names.map(name=>({name,lives:3,eliminated:false})),currentIndex:0,target:null,winner:"",result:"",lastEvent:"",eventId:0};killerUndoStack=[];killerSnapshot();setupScreen.classList.add("hidden");matchScreen.classList.add("hidden");assignScreen.classList.add("hidden");playScreen.classList.add("hidden");document.getElementById("killerPlayScreen").classList.remove("hidden");document.getElementById("appTitle").textContent="Killer";document.querySelector(".subtitle").textContent="Last score sets the target";killerRender();saveState()});
+    function killerSubmit(){const k=state.killerGame;if(!k||k.winner)return;const input=document.getElementById("killerScoreInput"),score=Number(input.value);if(input.value.trim()===""||!Number.isInteger(score)||score<0||score>180){alert("Enter a whole-number score between 0 and 180.");return}killerSnapshot();const player=k.players[k.currentIndex],previous=k.target;const lost=previous!==null&&score<=previous;if(lost){player.lives--;k.result=player.name+" loses a life!";if(player.lives<=0){player.lives=0;player.eliminated=true;k.lastEvent=player.name;k.eventId++;k.result=player.name+" ELIMINATED — KILLER!"}}else k.result=previous===null?player.name+" sets the opening target.":player.name+" beats the target!";k.target=score;const alive=k.players.filter(p=>!p.eliminated);if(alive.length===1){k.winner=alive[0].name;k.result=k.winner+" is the last player standing!";k.lastEvent="winner:"+k.winner;k.eventId++}else k.currentIndex=killerNextActive(k.currentIndex);input.value="";killerRender();saveState()}
+    document.getElementById("killerSubmitScore")?.addEventListener("click",killerSubmit);
+    document.getElementById("killerScoreInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")killerSubmit()});
+    document.getElementById("killerUndo")?.addEventListener("click",()=>{if(killerUndoStack.length<=1)return;killerUndoStack.pop();state.killerGame=JSON.parse(killerUndoStack[killerUndoStack.length-1]);killerRender();saveState()});
+    document.getElementById("killerEnd")?.addEventListener("click",()=>{if(!confirm("End this Killer game and return to setup?"))return;state.killerGame=null;document.getElementById("killerPlayScreen").classList.add("hidden");setupScreen.classList.remove("hidden");saveState();publishLiveDisplay()});
+
     // Restore previous match if available
     (function tryRestore() {
       if (loadState()) {
         setupScreen.classList.add("hidden");
+        if(state.killerGame){document.getElementById("killerPlayScreen").classList.remove("hidden");killerUndoStack=[JSON.stringify(state.killerGame)];killerRender();return;}
         if (state.appMode === "singles" && state.lambPlayers.length && state.pelPlayers.length) {
           const title = document.getElementById("appTitle");
           if (title) title.textContent = state.lambPlayers[0] + " vs " + state.pelPlayers[0];
