@@ -3,9 +3,9 @@ name: Deploy Peli Killer TV
 on:
   push:
     branches:
-      - feature/peli-killer-tv-cleanup
+      - main
     paths:
-      - "peli-killer-tv/**"
+      - "tv.html"
       - ".github/workflows/deploy-peli-killer-tv.yml"
 
 permissions:
@@ -13,13 +13,36 @@ permissions:
 
 jobs:
   deploy:
+    name: Deploy standalone Peli Killer TV
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Deploy standalone Peli Killer TV
+      - name: Prepare Peli Killer assets and Worker
+        run: |
+          mkdir -p .deploy/killer/assets
+          cp tv.html .deploy/killer/assets/tv.html
+          cat > .deploy/killer/worker.js <<'EOF'
+          export default {
+            async fetch(request, env) {
+              const url = new URL(request.url);
+              if (url.pathname === "/" || url.pathname === "/tv" || url.pathname === "/tv/") {
+                url.pathname = "/tv.html";
+              }
+              return env.ASSETS.fetch(new Request(url, request));
+            }
+          };
+          EOF
+          cat > .deploy/killer/wrangler.toml <<'EOF'
+          name = "lvp-tv-screen"
+          main = "./worker.js"
+          compatibility_date = "2026-12-29"
+          workers_dev = true
+          assets = { directory = "./assets", binding = "ASSETS" }
+          EOF
+      - name: Deploy Peli Killer TV
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config peli-killer-tv/wrangler.jsonc
+          command: deploy --config .deploy/killer/wrangler.toml
