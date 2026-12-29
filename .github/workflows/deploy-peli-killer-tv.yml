@@ -1,0 +1,25 @@
+name: Deploy Peli Killer TV
+
+on:
+  push:
+    branches:
+      - feature/peli-killer-tv-cleanup
+    paths:
+      - "peli-killer-tv/**"
+      - ".github/workflows/deploy-peli-killer-tv.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Deploy standalone Peli Killer TV
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config peli-killer-tv/wrangler.jsonc
