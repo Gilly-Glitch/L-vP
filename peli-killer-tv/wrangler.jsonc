@@ -3,7 +3,6 @@
   "name": "lvp-tv-screen",
   "compatibility_date": "2026-12-29",
   "assets": {
-    "directory": "./",
-    "binding": "ASSETS"
+    "directory": "./"
   }
 }
