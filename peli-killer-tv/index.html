@@ -68,6 +68,27 @@ body.killer-mode .status{color:#d58b9a}
 @keyframes killerPulse{50%{box-shadow:0 0 55px #ff234c99}}@keyframes killerFlash{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}@keyframes killerImpact{0%{transform:scale(.2);opacity:0}20%{transform:scale(1.12);opacity:1}35%,75%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
 
 
+
+/* Restore arena spacing and short elimination moments without changing scoring. */
+body.killer-mode .killer-top{text-align:center;width:100%;margin:0 auto 1.5vh}
+body.killer-mode .killer-turn{min-width:min(52vw,760px);text-align:center}
+body.killer-mode .killer-tv-player{min-height:clamp(92px,12vh,150px);grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(5px,.75vw,14px);align-content:center}
+body.killer-mode .killer-tv-name{line-height:1.05;overflow-wrap:anywhere}
+body.killer-mode .killer-tv-hearts{letter-spacing:.02em;white-space:nowrap}
+body.killer-mode .killer-board.crowded{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1500px;margin-left:auto;margin-right:auto}
+.killer-overlay{background:radial-gradient(circle at 50% 48%,#ffb02aee 0%,#a20e2bee 24%,#10050af5 72%);animation:killerFlash 2.8s ease-out forwards}
+.killer-overlay:before,.killer-overlay:after{content:"";position:absolute;left:50%;top:50%;width:8vmin;height:8vmin;border:clamp(4px,.7vw,9px) solid #ffd36b;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 30px #ff9b24,inset 0 0 25px #ff9b24;animation:killerBlast 2.3s ease-out forwards}
+.killer-overlay:after{animation-delay:.18s;border-color:#fff0a8}
+.killer-overlay strong{position:relative;z-index:2;animation:killerImpact 2.6s cubic-bezier(.16,.8,.2,1)}
+.killer-elimination{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#b20d2bd9,#10050aee 72%);animation:eliminationFade 2.5s ease-out forwards}
+.killer-elimination strong{font-size:clamp(3rem,10vw,9rem);font-weight:1000;letter-spacing:.1em;color:#fff;text-align:center;text-shadow:0 0 22px #ff244f,0 0 65px #ff003c;animation:eliminationHit 2.5s ease-out forwards}
+.killer-tv-player.just-eliminated{animation:playerEliminated 1.2s ease-out 2}
+@keyframes killerBlast{0%{opacity:1;transform:translate(-50%,-50%) scale(.08)}100%{opacity:0;transform:translate(-50%,-50%) scale(15)}}
+@keyframes eliminationFade{0%,70%{opacity:1}100%{opacity:0}}
+@keyframes eliminationHit{0%{opacity:0;transform:scale(.25)}18%{opacity:1;transform:scale(1.08)}35%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+@keyframes playerEliminated{0%,100%{filter:grayscale(1);transform:scale(1)}50%{filter:grayscale(1) brightness(2);transform:scale(.94)}}
+@media(max-width:650px){body.killer-mode .killer-board.crowded{grid-template-columns:repeat(2,minmax(0,1fr))}body.killer-mode .killer-tv-player{min-height:82px}}
+
 </style>
 </head>
 <body>
@@ -100,6 +121,7 @@ function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remai
 const previousScores={lamb:null,pel:null};
 function setScore(id,key,value){const el=document.getElementById(id);const next=String(value);if(previousScores[key]!==null&&previousScores[key]!==next){el.classList.remove("changed");void el.offsetWidth;el.classList.add("changed")}previousScores[key]=next;el.textContent=next}
 let lastKillerEventId=0;
+let previousKillerEliminated=new Set();
 function escapeDisplay(value){const d=document.createElement("div");d.textContent=String(value??"");return d.innerHTML}
 function render(data){
  const welcome=document.getElementById("welcome"),live=document.getElementById("live"),killerLive=document.getElementById("killerLive");
@@ -109,7 +131,7 @@ function render(data){
   document.body.classList.add("killer-mode");previousSnapshot=null;welcome.style.display="none";live.style.display="none";killerLive.style.display="block";
   document.getElementById("killerTarget").textContent=m.target===null||m.target===undefined?"—":String(m.target);
   document.getElementById("killerTurn").textContent=m.winner?m.winner.toUpperCase()+" WINS!":("THROWING NOW · "+(m.currentPlayer||""));
-  document.getElementById("killerBoard").innerHTML=(m.players||[]).map(p=>{const lives="<span class=\"peli-token kept\">🐦</span>".repeat(Math.max(0,Math.min(3,Number(p.lives)||0)))+"<span class=\"peli-token lost\">🐦</span>".repeat(Math.max(0,3-(Number(p.lives)||0)));return '<div class="killer-tv-player '+(p.name===m.currentPlayer&&!p.eliminated&&!m.winner?'current ':'')+(p.eliminated?'eliminated':'')+'"><div class="killer-tv-name">'+escapeDisplay(p.name)+'</div><div class="killer-tv-hearts">'+lives+'</div><div class="killer-tv-status">'+(p.eliminated?'ELIMINATED':(p.name===m.currentPlayer?'UP NOW':'IN THE GAME'))+'</div></div>'}).join("");
+  const players=m.players||[];const board=document.getElementById("killerBoard");board.classList.toggle("crowded",players.length>9);const eliminatedNow=players.filter(p=>p.eliminated).map(p=>String(p.name));const newlyEliminated=eliminatedNow.filter(name=>!previousKillerEliminated.has(name));previousKillerEliminated=new Set(eliminatedNow);board.innerHTML=players.map(p=>{const lives="<span class=\\"peli-token kept\\">🐦</span>".repeat(Math.max(0,Math.min(3,Number(p.lives)||0)))+"<span class=\\"peli-token lost\\">🐦</span>".repeat(Math.max(0,3-(Number(p.lives)||0)));return '<div class="killer-tv-player '+(p.name===m.currentPlayer&&!p.eliminated&&!m.winner?'current ':'')+(p.eliminated?'eliminated':'')+'"><div class="killer-tv-name">'+escapeDisplay(p.name)+'</div><div class="killer-tv-hearts">'+lives+'</div><div class="killer-tv-status">'+(p.eliminated?'ELIMINATED':(p.name===m.currentPlayer?'UP NOW':'IN THE GAME'))+'</div></div>'}).join("");if(newlyEliminated.length){const overlay=document.createElement("div");overlay.className="killer-elimination";const strong=document.createElement("strong");strong.textContent=newlyEliminated[0].toUpperCase()+" ELIMINATED";overlay.appendChild(strong);document.body.appendChild(overlay);setTimeout(()=>overlay.remove(),2600);const card=[...board.children].find(el=>el.querySelector(".killer-tv-name")?.textContent===newlyEliminated[0]);card?.classList.add("just-eliminated");setTimeout(()=>card?.classList.remove("just-eliminated"),2400)}
   const eventId=Number(m.eventId)||0;
   if(eventId>lastKillerEventId&&m.event){lastKillerEventId=eventId;const isWinner=String(m.event).startsWith("winner:");const who=isWinner?String(m.event).slice(7):String(m.event);const overlay=document.createElement("div");overlay.className="killer-overlay";const strong=document.createElement("strong");strong.textContent=isWinner?who.toUpperCase()+" WINS!":"KILLER!";overlay.appendChild(strong);document.body.appendChild(overlay);setTimeout(()=>overlay.remove(),1900)}
   const updatedAt=Number(data.updatedAt||Date.now()),delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"☠ ")+(m.winner?"KILLER GAME COMPLETE":"PELI KILLER · LIVE")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
