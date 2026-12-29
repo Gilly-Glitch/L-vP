@@ -2333,13 +2333,14 @@
   <div id="killerPlayScreen" class="hidden"><div class="card killer-phone-card">
     <div class="killer-phone-heading">PELI KILLER<small>LAST SCORE SETS THE TARGET</small></div>
     <div class="killer-target-label">CURRENT TARGET</div><div id="killerPhoneTarget" class="killer-phone-target">—</div>
-    <div id="killerTurnLabel" class="killer-turn-label"></div><div id="killerPhonePlayers" class="killer-phone-players"></div>
+    <div id="killerTurnLabel" class="killer-turn-label"></div>
     <div class="killer-score-entry">
       <label for="killerScoreInput">ENTER YOUR SCORE · 0–180</label>
       <input id="killerScoreInput" type="number" min="0" max="180" step="1" inputmode="numeric" placeholder="0–180">
       <button id="killerSubmitScore" class="btn btn-primary">Submit score</button>
       <div id="killerResult" class="killer-result" aria-live="polite"></div>
     </div>
+    <div id="killerPhonePlayers" class="killer-phone-players"></div>
     <div style="display:flex;gap:8px;margin-top:12px;"><button id="killerUndo" class="btn btn-secondary" style="flex:1;">Undo</button><button id="killerEnd" class="btn btn-secondary" style="flex:1;">End game</button></div>
   </div></div>
   <script>
