@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "lvp-tv-screen",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  }
+}
