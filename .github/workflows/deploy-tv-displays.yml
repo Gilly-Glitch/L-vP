@@ -1,54 +1,17 @@
-name: Deploy TV displays to Cloudflare
+name: Deploy standard TV display to Cloudflare
 
 on:
   push:
     branches:
       - main
     paths:
-      - "tv.html"
       - "tv-display/tv.html"
-      - ".github/workflows/deploy-tv-displays.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  deploy-peli-killer:
-    name: Deploy Peli Killer TV
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Prepare Peli Killer assets and Worker
-        run: |
-          mkdir -p .deploy/killer/assets
-          cp tv.html .deploy/killer/assets/tv.html
-          cat > .deploy/killer/worker.js <<'EOF'
-          export default {
-            async fetch(request, env) {
-              const url = new URL(request.url);
-              if (url.pathname === "/" || url.pathname === "/tv" || url.pathname === "/tv/") url.pathname = "/tv.html";
-              return env.ASSETS.fetch(new Request(url, request));
-            }
-          };
-          EOF
-          cat > .deploy/killer/wrangler.toml <<'EOF'
-          name = "lvp-tv-screen"
-          main = "./worker.js"
-          compatibility_date = "2026-12-29"
-          workers_dev = true
-          assets = { directory = "./assets", binding = "ASSETS" }
-          EOF
-
-      - name: Deploy Peli Killer TV
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config .deploy/killer/wrangler.toml
-
   deploy-standard-display:
     name: Deploy standard TV display
     runs-on: ubuntu-latest
