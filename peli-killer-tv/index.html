@@ -158,7 +158,7 @@ function render(data){
  const welcome=document.getElementById("welcome"),live=document.getElementById("live"),killerLive=document.getElementById("killerLive");
  const incomingMatch=data?.match||data?.game||data;
  const isKillerState=!!(data&&(data.mode==="killer"||incomingMatch?.mode==="killer"));
- if(!data||(!data.live&&!isKillerState)){const killerWaiting=!!(data&&(data.mode==="killer"||data.match?.mode==="killer"||data.game?.mode==="killer"));document.body.classList.toggle("killer-mode",killerWaiting);previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display=killerWaiting?"none":"block";document.getElementById("killerWelcome").style.display=killerWaiting?"flex":"none";statusEl.classList.remove("delayed");statusEl.textContent=killerWaiting?"☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME":"Lambwath vs Pelican · Waiting for the next match";return}
+ if(!data||(!data.live&&!isKillerState)){document.body.classList.add("killer-mode");previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display="none";document.getElementById("killerWelcome").style.display="flex";statusEl.classList.remove("delayed");statusEl.textContent="☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME";return}
  const m=data.match||data.game||data;
  if(data.mode==="killer"||m.mode==="killer"){
   document.body.classList.add("killer-mode");previousSnapshot=null;welcome.style.display="none";live.style.display="none";killerLive.style.display="block";
@@ -170,6 +170,7 @@ function render(data){
   const updatedAt=Number(data.updatedAt||Date.now()),delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"☠ ")+(m.winner?"KILLER GAME COMPLETE":"PELI KILLER · LIVE")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
   return;
  }
+ document.body.classList.add("killer-mode");previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display="none";document.getElementById("killerWelcome").style.display="flex";statusEl.classList.remove("delayed");statusEl.textContent="☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME";return;
  document.body.classList.remove("killer-mode");killerLive.style.display="none";announceSnapshot(m);welcome.style.display="none";live.style.display="block";
  document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
