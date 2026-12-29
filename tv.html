@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lambwath vs Pelican — Live Display</title>
-<style>
+<style>.standardLink{position:fixed;top:1rem;left:1rem;z-index:20;display:inline-flex;align-items:center;gap:.45rem;padding:.7rem 1rem;border:1px solid #66809d;border-radius:999px;background:#14263b;color:#f4f8ff;text-decoration:none;font-size:clamp(.75rem,1.1vw,1rem);font-weight:800;box-shadow:0 4px 16px #0007}.standardLink:hover,.standardLink:focus{background:#24415f;outline:2px solid #f2bd4b;outline-offset:3px}
+
 :root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;--gold:#f3b735;--blue:#63a9ff;--muted:#aebdd0}
 *{box-sizing:border-box}
 @keyframes scorePop{0%{transform:scale(1)}35%{transform:scale(1.08);text-shadow:0 0 38px rgba(243,183,53,.85)}100%{transform:scale(1)}}
@@ -70,6 +71,7 @@ body.killer-mode .status{color:#d58b9a}
 </style>
 </head>
 <body>
+<a class="standardLink" href="https://quiet-wind-25ee.iangill35.workers.dev/tv?api=https%3A%2F%2Fl-vp.iangill35.workers.dev&room=lambwath-vs-pelican">← Standard Display</a>
 <div class="wrap">
   <section id="welcome"><div class="brand">Lambwath<span class="vs">VS</span>Pelican</div><div class="sub">Darts night · The Peli Lounge</div></section>
   <section id="killerLive"><div class="killer-top">☠ PELI KILLER ☠</div><div class="killer-target-caption">CURRENT TARGET</div><div id="killerTarget" class="killer-target">—</div><div id="killerTurn" class="killer-turn"></div><div id="killerBoard" class="killer-board"></div></section>
