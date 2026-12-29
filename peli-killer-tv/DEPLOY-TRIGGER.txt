@@ -1,1 +1,1 @@
-Trigger standalone Peli Killer TV deployment workflow.
+Trigger deployment after assets-only Worker config fix.
