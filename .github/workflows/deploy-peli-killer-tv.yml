@@ -1,0 +1,23 @@
+name: Deploy Peli Killer TV screen
+
+on:
+  push:
+    branches:
+      - feature/tv-live-display
+    paths:
+      - "tv-display/**"
+      - ".github/workflows/deploy-peli-killer-tv.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Deploy TV screen to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config tv-display/wrangler.toml
