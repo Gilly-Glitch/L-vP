@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html.cursor-hidden,html.cursor-hidden *{cursor:none!important}
 .voiceBtn,.fullscreenBtn{transition:opacity .2s ease}
-html.cursor-hidden .voiceBtn,html.cursor-hidden .fullscreenBtn{opacity:0;pointer-events:none}
+html.cursor-hidden .voiceBtn,html.cursor-hidden .fullscreenBtn,html.cursor-hidden .killerLink{opacity:0;pointer-events:none}
 html:fullscreen.cursor-hidden .voiceBtn,html:fullscreen.cursor-hidden .fullscreenBtn{opacity:0!important;pointer-events:none!important}
 @keyframes scorePop{0%{transform:scale(1)}35%{transform:scale(1.09);filter:brightness(1.6)}100%{transform:scale(1)}}
 @keyframes winnerGlow{0%,100%{text-shadow:0 0 18px #f2bd4b55}50%{text-shadow:0 0 55px #f2bd4bee}}
@@ -70,6 +70,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
 .voiceBtn{position:fixed;top:1rem;right:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}
 .voiceBtn[aria-pressed="true"]{border-color:#4de08c;color:#8ef0b2}
 .fullscreenBtn{position:fixed;top:1rem;left:1rem;background:#15283e;color:#eaf3fc;border:1px solid #6c8199;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:800;cursor:pointer}
+.killerLink{position:fixed;top:4.5rem;right:1rem;z-index:12;background:linear-gradient(135deg,#f2bd4b,#d78a20);color:#101827;border:1px solid #ffe2a0;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.7rem,1vw,.9rem);font-weight:1000;text-decoration:none;box-shadow:0 5px 18px #0008;transition:opacity .2s ease}.killerLink:hover,.killerLink:focus{filter:brightness(1.12);outline:2px solid #fff;outline-offset:3px}
 :fullscreen .fullscreenBtn{opacity:.35}:fullscreen .fullscreenBtn:focus{opacity:1}
 @media(max-width:650px){body{overflow:auto;min-height:100svh}.wrap{padding:76px 10px 58px}.teams{grid-template-columns:1fr 1fr;gap:8px}.divider{display:none}.team{height:clamp(190px,34vh,290px);padding:18px 5px 14px;border-radius:15px;border-top-width:5px}.team h2{font-size:clamp(1.05rem,5.5vw,1.8rem)}.score{font-size:clamp(4.2rem,21vw,7.5rem)}.players{font-size:clamp(.75rem,2.8vw,1rem);gap:3px}.match{margin-bottom:16px}.voiceBtn{top:8px;right:8px}.topline{margin-bottom:12px}.leg{margin-top:10px}.score-caption{letter-spacing:.18em;padding:.35rem .55rem}}
 @media(min-width:1400px){.wrap{padding:4vh 4vw}.team{min-height:48vh;display:flex;flex-direction:column;justify-content:center}}
@@ -139,6 +140,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;ba
   </aside>
 </div>
 <button class="voiceBtn" id="voiceBtn" type="button" aria-pressed="false">🔊 Enable caller</button>
+<a class="killerLink" href="https://lvp-tv-screen.iangill35.workers.dev/tv.html">🐦 Peli Killer TV</a>
 <button class="fullscreenBtn" id="fullscreenBtn" type="button">⛶ Full screen</button>
 <div class="status" id="status">Waiting for the next match…</div>
 <script>
