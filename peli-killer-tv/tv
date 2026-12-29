@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lambwath vs Pelican — Live Display</title>
+<style>.killer-waiting{display:none;align-items:center;justify-content:center;gap:clamp(18px,5vw,90px);width:100%;min-height:70vh}.killer-waiting img{width:clamp(76px,13vw,190px);height:auto;object-fit:contain;filter:brightness(0) invert(1);opacity:.96}.killer-waiting-title{font-size:clamp(2.8rem,9vw,8.5rem);font-weight:1000;letter-spacing:.045em;line-height:.95;text-transform:uppercase;text-shadow:0 8px 40px #000;text-align:center}.killer-waiting-title span{display:block;color:#ff5268;font-size:.48em;letter-spacing:.24em;margin-top:.22em}@media(max-width:650px){.killer-waiting{gap:10px}.killer-waiting img{width:18vw}.killer-waiting-title{font-size:clamp(2rem,9vw,4rem)}}.standardLink{position:fixed;top:1rem;left:1rem;z-index:20;display:inline-flex;align-items:center;gap:.45rem;padding:.7rem 1rem;border:1px solid #66809d;border-radius:999px;background:#14263b;color:#f4f8ff;text-decoration:none;font-size:clamp(.75rem,1.1vw,1rem);font-weight:800;box-shadow:0 4px 16px #0007}.standardLink:hover,.standardLink:focus{background:#24415f;outline:2px solid #f2bd4b;outline-offset:3px}
+
+:root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;--gold:#f3b735;--blue:#63a9ff;--muted:#aebdd0}
+*{box-sizing:border-box}
+@keyframes scorePop{0%{transform:scale(1)}35%{transform:scale(1.08);text-shadow:0 0 38px rgba(243,183,53,.85)}100%{transform:scale(1)}}
+@keyframes winnerGlow{0%,100%{text-shadow:0 0 16px rgba(243,183,53,.3)}50%{text-shadow:0 0 48px rgba(243,183,53,.95)}}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.38}}
+@keyframes activeGlow{0%,100%{box-shadow:0 0 24px rgba(243,183,53,.12),inset 0 0 35px rgba(243,183,53,.06)}50%{box-shadow:0 0 48px rgba(243,183,53,.34),inset 0 0 45px rgba(243,183,53,.12)}}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#152b45 0%,#091727 48%,#040a12 100%);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.wrap{width:100%;max-width:1900px;padding:clamp(22px,4vw,70px)}
+.brand{font-size:clamp(3rem,10vw,9rem);font-weight:1000;letter-spacing:.055em;text-transform:uppercase;line-height:.9;text-shadow:0 8px 40px #000}
+.vs{color:var(--gold);font-size:.43em;display:block;margin:.18em 0;letter-spacing:.3em}
+.sub{color:#b8c8da;font-size:clamp(1rem,2vw,2rem);letter-spacing:.28em;text-transform:uppercase;margin-top:2.2rem}
+.scoreboard{display:none;max-width:1700px;margin:auto}
+.topline{display:flex;justify-content:center;align-items:center;gap:1rem;color:#c9d6e5;font-size:clamp(.85rem,1.5vw,1.25rem);font-weight:800;letter-spacing:.24em;text-transform:uppercase;margin-bottom:clamp(18px,3vh,42px)}
+.liveDot{display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#43d17d;margin-right:.55em;box-shadow:0 0 16px #43d17d;animation:livePulse 1.5s ease-in-out infinite}
+.match{font-size:clamp(1.25rem,3vw,2.8rem);color:var(--gold);font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin:0 0 clamp(22px,4vh,55px)}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,2vw,34px);align-items:stretch}
+.team{min-width:0;padding:clamp(18px,3vw,48px) 1vw 2vw;border:2px solid rgba(243,183,53,.38);border-top:8px solid var(--gold);background:linear-gradient(145deg,rgba(243,183,53,.16),rgba(10,22,37,.78) 58%);border-radius:26px;transition:border-color .25s,background .25s;position:relative}
+.team:last-child{border-color:rgba(99,169,255,.4);border-top-color:var(--blue);background:linear-gradient(145deg,rgba(99,169,255,.16),rgba(10,22,37,.78) 58%)}
+.team.active{border-color:var(--gold);animation:activeGlow 1.8s ease-in-out infinite}
+.team:last-child.active{border-color:var(--blue);box-shadow:0 0 36px rgba(99,169,255,.28)}
+.team h2{font-size:clamp(1.8rem,5vw,4.8rem);line-height:1.05;margin:0 0 .5rem;font-weight:1000;text-transform:uppercase;overflow-wrap:anywhere}
+.team:last-child h2{color:#a9d2ff}
+.score{font-size:clamp(6rem,19vw,17rem);font-weight:1000;line-height:.95;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-shadow:0 10px 45px rgba(0,0,0,.55);transition:color .2s}
+.score.changed{animation:scorePop .65s ease-out}
+.score-caption{color:#aebdd0;font-size:clamp(.7rem,1.2vw,1rem);letter-spacing:.3em;text-transform:uppercase;margin-top:.7rem}
+.divider{align-self:center;font-size:clamp(1.5rem,4vw,3.5rem);font-weight:1000;color:var(--gold);letter-spacing:.12em}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:2vw;margin-top:clamp(16px,3vh,34px);font-size:clamp(1rem,2.1vw,1.8rem);font-weight:700;color:#e1e9f2}
+.players>div{padding:.5rem;overflow-wrap:anywhere}
+.leg{font-size:clamp(.9rem,1.7vw,1.4rem);color:#aebdd0;margin-top:1.5rem;letter-spacing:.12em;text-transform:uppercase}
+.turn{display:inline-block;margin-top:clamp(18px,3vh,34px);padding:.85rem 2rem;border:2px solid var(--gold);border-radius:999px;background:rgba(243,183,53,.12);color:#ffe09a;font-size:clamp(1rem,2.3vw,1.8rem);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.winner{margin-top:1.5rem;color:#ffe08a;font-size:clamp(2rem,5vw,4.5rem);font-weight:1000;letter-spacing:.08em;animation:winnerGlow 1.8s ease-in-out infinite}
+.status{position:fixed;bottom:1.1rem;left:0;right:0;color:#8293a8;font-size:clamp(.7rem,1vw,.9rem);letter-spacing:.08em}
+.status.delayed{color:#ffbf69;font-weight:900}
+@media(max-width:650px){body{overflow:auto;min-height:100svh}.wrap{padding:80px 12px 60px}.teams{grid-template-columns:1fr 1fr;gap:8px}.divider{display:none}.team{padding:18px 5px 14px;border-radius:16px;border-top-width:5px}.team h2{font-size:clamp(1.15rem,6vw,2rem)}.score{font-size:clamp(4.5rem,22vw,8rem)}.players{font-size:clamp(.8rem,3vw,1.1rem);gap:4px}.match{margin-bottom:18px}.topline{margin-bottom:14px}.leg{margin-top:12px}}
+@media(min-width:1400px){.wrap{padding:4vh 4vw}.team{min-height:50vh;display:flex;flex-direction:column;justify-content:center}}
+#killerLive{display:none;width:100%;max-width:1800px;margin:auto}.killer-top{color:#ff5268;font-size:clamp(1.2rem,3vw,2.6rem);font-weight:1000;letter-spacing:.28em;text-shadow:0 0 28px #ff234c88}
+.killer-target{font-size:clamp(7rem,23vw,20rem);font-weight:1000;line-height:.95;color:#fff;text-shadow:0 0 55px #ff234c66;margin:1vh 0}.killer-target-caption{font-size:clamp(.9rem,2vw,1.5rem);letter-spacing:.3em;color:#c5aab0}.killer-turn{font-size:clamp(1.4rem,3.2vw,3rem);font-weight:900;color:#ff8294;margin:2vh 0}
+.killer-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,30%),1fr));gap:clamp(10px,1.5vw,24px);margin-top:3vh}.killer-tv-player{border:2px solid #602333;background:linear-gradient(145deg,#35121d,#11131d);border-radius:18px;padding:clamp(12px,2vw,28px);min-width:0;transition:opacity .3s,transform .3s}
+.killer-tv-player.current{border-color:#ff5268;box-shadow:0 0 30px #ff234c55;animation:killerPulse 1.8s infinite}.killer-tv-player.eliminated{opacity:.22;filter:grayscale(1);transform:scale(.96)}
+.killer-tv-name{font-size:clamp(1.2rem,2.6vw,2.5rem);font-weight:1000;overflow-wrap:anywhere;text-transform:uppercase;min-width:0}.killer-tv-hearts{font-size:clamp(1.5rem,3vw,3rem);letter-spacing:.12em;color:#ff5268;margin-top:0;white-space:nowrap;justify-self:end}.peli-token{display:inline-block;font-size:1.2em;margin:0 .08em;position:relative}.peli-token.lost{opacity:.38;filter:grayscale(1);text-decoration:line-through;text-decoration-color:#ff5268;text-decoration-thickness:4px}.killer-tv-status{font-size:clamp(.8rem,1.4vw,1.2rem);color:#c3aeb3;margin-top:8px;letter-spacing:.14em}
+.killer-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#7d1029ee,#10050af5 70%);animation:killerFlash 1.8s ease-out forwards}.killer-overlay strong{font-size:clamp(4rem,13vw,12rem);font-weight:1000;letter-spacing:.12em;color:#fff;text-shadow:0 0 25px #ff244f,0 0 90px #ff003c;animation:killerImpact 1.7s cubic-bezier(.16,.8,.2,1)}
+
+/* Killer is a standalone arena presentation, not a variation of the VS scoreboard. */
+body.killer-mode{background:radial-gradient(ellipse at 50% 20%,#35101b 0%,#160811 48%,#050307 100%)}
+body.killer-mode .wrap{max-width:none;width:100%;padding:clamp(18px,3vh,44px) clamp(16px,3vw,56px)}
+body.killer-mode #killerLive{max-width:1900px;min-height:82vh;display:flex;flex-direction:column;justify-content:center}
+body.killer-mode .killer-top{font-size:clamp(2rem,5vw,5rem);letter-spacing:.22em;color:#ff405f;margin-bottom:1.5vh;text-shadow:0 0 35px #ff174d88}
+body.killer-mode .killer-target-caption{color:#e7a7b2;font-weight:900}
+body.killer-mode .killer-target{display:inline-block;min-width:min(48vw,650px);padding:0 5vw .04em;margin:1.5vh auto 0;border:2px solid #a52a48;border-radius:28px;background:linear-gradient(145deg,#32101d99,#09060b);box-shadow:0 0 65px #ed174333,inset 0 0 45px #ed174322;color:#fff;font-size:clamp(8rem,25vw,22rem)}
+body.killer-mode .killer-turn{display:table;margin:2.5vh auto 0;padding:.65em 1.5em;border:1px solid #ff5268;border-radius:12px;background:#7c142c55;color:#fff;letter-spacing:.12em}
+body.killer-mode .killer-board{grid-template-columns:repeat(auto-fit,minmax(min(300px,28%),1fr));gap:clamp(12px,1.8vw,28px);margin-top:4vh}
+body.killer-mode .killer-tv-player{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(8px,1vw,18px);align-items:center;border:1px solid #713044;border-top:5px solid #9b2945;border-radius:14px;background:linear-gradient(145deg,#25101a,#0b080d);padding:clamp(16px,2.2vw,34px);box-shadow:0 12px 35px #0008}
+body.killer-mode .killer-tv-player.current{border-color:#ff5268;border-top-color:#ff5268;background:linear-gradient(145deg,#501329,#170912);box-shadow:0 0 42px #ff234c66}
+body.killer-mode .killer-tv-player.eliminated{border-color:#34252b;background:#100d10}
+body.killer-mode .killer-tv-name{font-size:clamp(1.5rem,3vw,3rem);letter-spacing:.04em}
+body.killer-mode .killer-tv-hearts{font-size:clamp(2rem,3.5vw,3.8rem);margin-top:0}body.killer-mode .killer-tv-status{grid-column:1/-1}body.killer-mode .killer-turn{text-transform:uppercase}
+body.killer-mode .killer-tv-status{font-size:clamp(.9rem,1.5vw,1.35rem);font-weight:900;letter-spacing:.2em;margin-top:14px}
+body.killer-mode .status{color:#d58b9a}
+@media(max-width:650px){body.killer-mode .wrap{padding:70px 10px 58px}body.killer-mode #killerLive{min-height:75vh}body.killer-mode .killer-target{min-width:75vw;border-radius:16px}body.killer-mode .killer-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:3vh}body.killer-mode .killer-tv-player{padding:12px 6px;border-radius:12px}}
+
+@keyframes killerPulse{50%{box-shadow:0 0 55px #ff234c99}}@keyframes killerFlash{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}@keyframes killerImpact{0%{transform:scale(.2);opacity:0}20%{transform:scale(1.12);opacity:1}35%,75%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+
+
+</style>
+</head>
+<body>
+<a class="standardLink" href="https://quiet-wind-25ee.iangill35.workers.dev/tv?api=https%3A%2F%2Fl-vp.iangill35.workers.dev&room=lambwath-vs-pelican">← Standard Display</a>
+<div class="wrap">
+  <section id="welcome"><div class="brand">Lambwath<span class="vs">VS</span>Pelican</div><div class="sub">Darts night · The Peli Lounge</div></section>
+  <section id="killerWelcome" class="killer-waiting"><img src="data:image/png;base64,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" alt="Pelican logo"><div class="killer-waiting-title">Pelican Killer Darts</div><img src="data:image/png;base64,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" alt="Pelican logo"></section>
+  <section id="killerLive"><div class="killer-top">☠ PELI KILLER ☠</div><div class="killer-target-caption">CURRENT TARGET</div><div id="killerTarget" class="killer-target">—</div><div id="killerTurn" class="killer-turn"></div><div id="killerBoard" class="killer-board"></div></section>
+  <section id="live" class="scoreboard">
+    <div class="topline"><span class="liveDot"></span>Live darts scoreboard</div>
+    <div class="match" id="matchTitle">LIVE MATCH</div>
+    <div class="teams">
+      <div class="team" id="lambTeam"><h2 id="lambName">Lambwath</h2><div class="score" id="lambScore">—</div><div class="score-caption">Remaining</div></div>
+      <div class="divider">VS</div>
+      <div class="team" id="pelTeam"><h2 id="pelName">Pelican</h2><div class="score" id="pelScore">—</div><div class="score-caption">Remaining</div></div>
+    </div>
+    <div class="players"><div id="lambPlayer"></div><div id="pelPlayer"></div></div>
+    <div class="leg" id="legInfo"></div>
+    <div class="turn" id="currentTurn" hidden></div>
+    <div class="winner" id="winnerBanner" hidden></div>
+  </section>
+</div>
+<div class="status" id="status">Waiting for the next match…</div>
+<script>
+const params=new URLSearchParams(location.search), room=params.get("room")||"lambwath-vs-pelican";
+const endpoint=params.get("api")||"https://l-vp.iangill35.workers.dev";
+const statusEl=document.getElementById("status");
+let previousSnapshot=null;
+function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remaining"]??match?.scores?.[side];return Number.isFinite(Number(v))?v:"—"}
+const previousScores={lamb:null,pel:null};
+function setScore(id,key,value){const el=document.getElementById(id);const next=String(value);if(previousScores[key]!==null&&previousScores[key]!==next){el.classList.remove("changed");void el.offsetWidth;el.classList.add("changed")}previousScores[key]=next;el.textContent=next}
+let lastKillerEventId=0;
+function escapeDisplay(value){const d=document.createElement("div");d.textContent=String(value??"");return d.innerHTML}
+function render(data){
+ const welcome=document.getElementById("welcome"),live=document.getElementById("live"),killerLive=document.getElementById("killerLive");
+ if(!data||!data.live){const killerWaiting=!!(data&&(data.mode==="killer"||data.match?.mode==="killer"||data.game?.mode==="killer"));document.body.classList.toggle("killer-mode",killerWaiting);previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display=killerWaiting?"none":"block";document.getElementById("killerWelcome").style.display=killerWaiting?"flex":"none";statusEl.classList.remove("delayed");statusEl.textContent=killerWaiting?"☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME":"Lambwath vs Pelican · Waiting for the next match";return}
+ const m=data.match||data.game||data;
+ if(data.mode==="killer"||m.mode==="killer"){
+  document.body.classList.add("killer-mode");previousSnapshot=null;welcome.style.display="none";live.style.display="none";killerLive.style.display="block";
+  document.getElementById("killerTarget").textContent=m.target===null||m.target===undefined?"—":String(m.target);
+  document.getElementById("killerTurn").textContent=m.winner?m.winner.toUpperCase()+" WINS!":("THROWING NOW · "+(m.currentPlayer||""));
+  document.getElementById("killerBoard").innerHTML=(m.players||[]).map(p=>{const lives="<span class=\"peli-token kept\">🐦</span>".repeat(Math.max(0,Math.min(3,Number(p.lives)||0)))+"<span class=\"peli-token lost\">🐦</span>".repeat(Math.max(0,3-(Number(p.lives)||0)));return '<div class="killer-tv-player '+(p.name===m.currentPlayer&&!p.eliminated&&!m.winner?'current ':'')+(p.eliminated?'eliminated':'')+'"><div class="killer-tv-name">'+escapeDisplay(p.name)+'</div><div class="killer-tv-hearts">'+lives+'</div><div class="killer-tv-status">'+(p.eliminated?'ELIMINATED':(p.name===m.currentPlayer?'UP NOW':'IN THE GAME'))+'</div></div>'}).join("");
+  const eventId=Number(m.eventId)||0;
+  if(eventId>lastKillerEventId&&m.event){lastKillerEventId=eventId;const isWinner=String(m.event).startsWith("winner:");const who=isWinner?String(m.event).slice(7):String(m.event);const overlay=document.createElement("div");overlay.className="killer-overlay";const strong=document.createElement("strong");strong.textContent=isWinner?who.toUpperCase()+" WINS!":"KILLER!";overlay.appendChild(strong);document.body.appendChild(overlay);setTimeout(()=>overlay.remove(),1900)}
+  const updatedAt=Number(data.updatedAt||Date.now()),delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"☠ ")+(m.winner?"KILLER GAME COMPLETE":"PELI KILLER · LIVE")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
+  return;
+ }
+ document.body.classList.remove("killer-mode");killerLive.style.display="none";announceSnapshot(m);welcome.style.display="none";live.style.display="block";
+ document.getElementById("lambName").textContent=data.teamNames?.lamb||"Lambwath";document.getElementById("pelName").textContent=data.teamNames?.pel||"Pelican";
+ document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
+ setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
+ document.getElementById("lambPlayer").textContent=m.lambPlayer||m.currentLambPlayer||"";document.getElementById("pelPlayer").textContent=m.pelPlayer||m.currentPelPlayer||"";
+ document.getElementById("legInfo").textContent=[m.round?"Round "+m.round:"",m.leg?"Leg "+m.leg:""].filter(Boolean).join(" · ");
+ const lambTeam=document.getElementById("lambTeam"),pelTeam=document.getElementById("pelTeam");
+ const activeLamb=!!m.currentPlayer&&(m.currentPlayer===m.lambPlayer||m.currentPlayer===m.currentLambPlayer);
+ const activePel=!!m.currentPlayer&&(m.currentPlayer===m.pelPlayer||m.currentPlayer===m.currentPelPlayer);
+ lambTeam.classList.toggle("active",activeLamb&&!m.winner);pelTeam.classList.toggle("active",activePel&&!m.winner);
+ const turn=document.getElementById("currentTurn");turn.hidden=!m.currentPlayer||!!m.winner;turn.textContent=m.currentPlayer?(m.turnType==="player"?"\u25cf  Throwing now: ":"\u25cf  Team turn: ")+m.currentPlayer:"";
+ const winner=document.getElementById("winnerBanner");winner.hidden=!m.winner;winner.textContent=m.winner?String(m.winner).toUpperCase()+" WINS!":"";
+ const updatedAt=Number(data.updatedAt||Date.now());const delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"● ")+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
+}
+async function poll(){try{if(!endpoint){statusEl.classList.remove("delayed");statusEl.textContent="Display setup required · waiting for sync connection";return}const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.classList.add("delayed");statusEl.textContent="⚠ SIGNAL DELAYED · Reconnecting to live scoreboard…"}finally{setTimeout(poll,1000)}}
+poll();
+</script>
+</body></html>
