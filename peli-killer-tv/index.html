@@ -156,7 +156,9 @@ let previousKillerEliminated=new Set();
 function escapeDisplay(value){const d=document.createElement("div");d.textContent=String(value??"");return d.innerHTML}
 function render(data){
  const welcome=document.getElementById("welcome"),live=document.getElementById("live"),killerLive=document.getElementById("killerLive");
- if(!data||!data.live){const killerWaiting=!!(data&&(data.mode==="killer"||data.match?.mode==="killer"||data.game?.mode==="killer"));document.body.classList.toggle("killer-mode",killerWaiting);previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display=killerWaiting?"none":"block";document.getElementById("killerWelcome").style.display=killerWaiting?"flex":"none";statusEl.classList.remove("delayed");statusEl.textContent=killerWaiting?"☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME":"Lambwath vs Pelican · Waiting for the next match";return}
+ const incomingMatch=data?.match||data?.game||data;
+ const isKillerState=!!(data&&(data.mode==="killer"||incomingMatch?.mode==="killer"));
+ if(!data||(!data.live&&!isKillerState)){const killerWaiting=!!(data&&(data.mode==="killer"||data.match?.mode==="killer"||data.game?.mode==="killer"));document.body.classList.toggle("killer-mode",killerWaiting);previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display=killerWaiting?"none":"block";document.getElementById("killerWelcome").style.display=killerWaiting?"flex":"none";statusEl.classList.remove("delayed");statusEl.textContent=killerWaiting?"☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME":"Lambwath vs Pelican · Waiting for the next match";return}
  const m=data.match||data.game||data;
  if(data.mode==="killer"||m.mode==="killer"){
   document.body.classList.add("killer-mode");previousSnapshot=null;welcome.style.display="none";live.style.display="none";killerLive.style.display="block";
