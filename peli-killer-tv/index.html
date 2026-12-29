@@ -103,6 +103,23 @@ body.killer-mode .killer-board.crowded{grid-template-columns:repeat(2,minmax(0,1
 @keyframes fireRise{0%{opacity:0;transform:translate(-50%,12%) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-10%) scale(1.25)}}
 @keyframes killerParticle{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--px)),calc(-50% + var(--py))) scale(.15) rotate(620deg)}}
 
+
+/* Final high-specificity Killer layout overrides: ensure these beat the base TV styles. */
+body.killer-mode #killerLive{width:100%;max-width:1900px;align-items:center;text-align:center}
+body.killer-mode .killer-top{display:block;width:100%;text-align:center;font-size:clamp(2.6rem,6.2vw,6rem);line-height:1.05;letter-spacing:.16em;margin:0 auto 1.1vh}
+body.killer-mode .killer-target-caption{text-align:center;font-size:clamp(1.05rem,2vw,1.7rem)}
+body.killer-mode .killer-target{display:block;width:max-content;max-width:90vw;min-width:min(38vw,560px);margin:1vh auto 0;padding:0 clamp(24px,4vw,70px);font-size:clamp(7rem,19vw,17rem);line-height:1.02}
+body.killer-mode .killer-turn{display:block;width:max-content;max-width:90vw;min-width:min(46vw,680px);margin:1.8vh auto 0;padding:.42em 1.1em;text-align:center;font-size:clamp(1.4rem,2.5vw,2.7rem);line-height:1.15}
+body.killer-mode #killerBoard{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.1vw,18px);margin:2.4vh auto 0}
+body.killer-mode #killerBoard.crowded{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:1500px}
+body.killer-mode .killer-tv-player{min-height:clamp(86px,10vh,132px);grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:clamp(4px,.65vw,12px);row-gap:2px;align-content:center;justify-items:stretch;padding:clamp(10px,1.35vw,20px) clamp(10px,1.5vw,22px)}
+body.killer-mode .killer-tv-name{grid-column:1;grid-row:1;font-size:clamp(1.35rem,2.5vw,2.55rem);line-height:1.02;letter-spacing:.015em;text-align:left;overflow-wrap:anywhere}
+body.killer-mode .killer-tv-hearts{grid-column:2;grid-row:1;align-self:center;justify-self:end;font-size:clamp(1.7rem,2.9vw,3rem);letter-spacing:0;margin:0;white-space:nowrap}
+body.killer-mode .killer-tv-status{grid-column:1/-1;grid-row:2;margin:5px 0 0;text-align:left;font-size:clamp(.72rem,1vw,1rem);letter-spacing:.14em}
+body.killer-mode #killerBoard.crowded .killer-tv-player{min-height:clamp(78px,9vh,112px)}
+@media(max-width:900px){body.killer-mode #killerBoard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){body.killer-mode .killer-top{font-size:clamp(2rem,8vw,3.2rem)}body.killer-mode .killer-target{min-width:70vw;font-size:clamp(6rem,22vw,9rem)}body.killer-mode .killer-turn{min-width:75vw;font-size:clamp(1.1rem,4vw,1.7rem)}body.killer-mode .killer-tv-player{min-height:76px;padding:9px 7px}body.killer-mode .killer-tv-name{font-size:clamp(1rem,4vw,1.45rem)}body.killer-mode .killer-tv-hearts{font-size:clamp(1.2rem,5vw,1.8rem)}}
+
 </style>
 </head>
 <body>
