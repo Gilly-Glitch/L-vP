@@ -37,9 +37,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#15
 .winner{margin-top:1.5rem;color:#ffe08a;font-size:clamp(2rem,5vw,4.5rem);font-weight:1000;letter-spacing:.08em;animation:winnerGlow 1.8s ease-in-out infinite}
 .status{position:fixed;bottom:1.1rem;left:0;right:0;color:#8293a8;font-size:clamp(.7rem,1vw,.9rem);letter-spacing:.08em}
 .status.delayed{color:#ffbf69;font-weight:900}
-.voiceBtn{position:fixed;top:1rem;right:1rem;background:#17283d;color:#fff;border:1px solid #52657d;border-radius:999px;padding:.7rem 1rem;font-size:clamp(.75rem,1.2vw,1rem);font-weight:700;cursor:pointer}
-.voiceBtn[aria-pressed="true"]{border-color:#43d17d;color:#8ef0b2}
-@media(max-width:650px){body{overflow:auto;min-height:100svh}.wrap{padding:80px 12px 60px}.teams{grid-template-columns:1fr 1fr;gap:8px}.divider{display:none}.team{padding:18px 5px 14px;border-radius:16px;border-top-width:5px}.team h2{font-size:clamp(1.15rem,6vw,2rem)}.score{font-size:clamp(4.5rem,22vw,8rem)}.players{font-size:clamp(.8rem,3vw,1.1rem);gap:4px}.match{margin-bottom:18px}.voiceBtn{top:8px;right:8px}.topline{margin-bottom:14px}.leg{margin-top:12px}}
+@media(max-width:650px){body{overflow:auto;min-height:100svh}.wrap{padding:80px 12px 60px}.teams{grid-template-columns:1fr 1fr;gap:8px}.divider{display:none}.team{padding:18px 5px 14px;border-radius:16px;border-top-width:5px}.team h2{font-size:clamp(1.15rem,6vw,2rem)}.score{font-size:clamp(4.5rem,22vw,8rem)}.players{font-size:clamp(.8rem,3vw,1.1rem);gap:4px}.match{margin-bottom:18px}.topline{margin-bottom:14px}.leg{margin-top:12px}}
 @media(min-width:1400px){.wrap{padding:4vh 4vw}.team{min-height:50vh;display:flex;flex-direction:column;justify-content:center}}
 #killerLive{display:none;width:100%;max-width:1800px;margin:auto}.killer-top{color:#ff5268;font-size:clamp(1.2rem,3vw,2.6rem);font-weight:1000;letter-spacing:.28em;text-shadow:0 0 28px #ff234c88}
 .killer-target{font-size:clamp(7rem,23vw,20rem);font-weight:1000;line-height:.95;color:#fff;text-shadow:0 0 55px #ff234c66;margin:1vh 0}.killer-target-caption{font-size:clamp(.9rem,2vw,1.5rem);letter-spacing:.3em;color:#c5aab0}.killer-turn{font-size:clamp(1.4rem,3.2vw,3rem);font-weight:900;color:#ff8294;margin:2vh 0}
@@ -89,58 +87,12 @@ body.killer-mode .status{color:#d58b9a}
     <div class="winner" id="winnerBanner" hidden></div>
   </section>
 </div>
-<button class="voiceBtn" id="voiceBtn" type="button" aria-pressed="false">🔊 Enable caller</button>
 <div class="status" id="status">Waiting for the next match…</div>
 <script>
 const params=new URLSearchParams(location.search), room=params.get("room")||"lambwath-vs-pelican";
 const endpoint=params.get("api")||"https://l-vp.iangill35.workers.dev";
 const statusEl=document.getElementById("status");
-const voiceBtn=document.getElementById("voiceBtn");
-let callerEnabled=false, callerVoice=null, previousSnapshot=null;
-function chooseCallerVoice(){
- const voices=window.speechSynthesis?.getVoices?.()||[];
- const preferred=[/daniel/i,/rishi/i,/arthur/i,/thomas/i,/james/i,/george/i,/english.*uk/i,/en-gb/i];
- for(const re of preferred){const found=voices.find(v=>re.test(v.name)||re.test(v.lang));if(found)return found}
- return voices.find(v=>(v.lang||"").toLowerCase().startsWith("en-gb"))||voices.find(v=>(v.lang||"").toLowerCase().startsWith("en"))||null;
-}
-function callDarts(phrase,kind){
- if(!callerEnabled||!("speechSynthesis"in window))return;
- try{
-  window.speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(phrase);
-  u.voice=callerVoice||chooseCallerVoice();
-  u.lang=(u.voice&&u.voice.lang)||"en-GB";
-  u.rate=kind==="180"?.78:kind==="win"?.82:.88;
-  u.pitch=kind==="180"?.62:.72;u.volume=1;
-  window.speechSynthesis.speak(u);
- }catch(e){console.warn("TV caller unavailable",e)}
-}
-voiceBtn.addEventListener("click",()=>{
- if(!("speechSynthesis"in window)){voiceBtn.textContent="Caller unavailable";voiceBtn.disabled=true;return}
- callerEnabled=!callerEnabled;
- voiceBtn.setAttribute("aria-pressed",String(callerEnabled));
- voiceBtn.textContent=callerEnabled?"🔊 Caller on · Tap to mute":"🔊 Enable caller";
- if(callerEnabled){callerVoice=chooseCallerVoice();callDarts("Game on!","normal")}
- else window.speechSynthesis.cancel();
-});
-if("speechSynthesis"in window){chooseCallerVoice();window.speechSynthesis.onvoiceschanged=()=>{callerVoice=chooseCallerVoice()}}else{voiceBtn.textContent="Caller unavailable on this device";voiceBtn.disabled=true;voiceBtn.setAttribute("aria-pressed","false")}
-function announceSnapshot(m){
- const next={lamb:Number(m.lambScore??m.lambRemaining),pel:Number(m.pelScore??m.pelRemaining),winner:m.winner||"",player:m.currentPlayer||""};
- if(!previousSnapshot){callDarts("Game on!","normal")}
- else {
-  if(next.winner&&next.winner!==previousSnapshot.winner){callDarts("Game shot! "+next.winner+" wins!","win")}
-  else {
-   const lambDelta=previousSnapshot.lamb-next.lamb,pelDelta=previousSnapshot.pel-next.pel;
-   const delta=Math.max(lambDelta,pelDelta);
-   if(delta>0&&delta<=180){
-    const scorer=(lambDelta>0?"Lambwath":"Pelican");
-    if(delta===180)callDarts("One hundred and eighty!","180");
-    else callDarts((previousSnapshot.player||scorer)+" scores "+delta,"normal");
-   }
-  }
- }
- previousSnapshot=next;
-}
+let previousSnapshot=null;
 function getScore(match,side){const v=match?.[side+"Score"]??match?.[side+"Remaining"]??match?.scores?.[side];return Number.isFinite(Number(v))?v:"—"}
 const previousScores={lamb:null,pel:null};
 function setScore(id,key,value){const el=document.getElementById(id);const next=String(value);if(previousScores[key]!==null&&previousScores[key]!==next){el.classList.remove("changed");void el.offsetWidth;el.classList.add("changed")}previousScores[key]=next;el.textContent=next}
@@ -156,7 +108,7 @@ function render(data){
   document.getElementById("killerTurn").textContent=m.winner?m.winner.toUpperCase()+" WINS!":("THROWING NOW · "+(m.currentPlayer||""));
   document.getElementById("killerBoard").innerHTML=(m.players||[]).map(p=>{const lives="<span class=\"peli-token kept\">🐦</span>".repeat(Math.max(0,Math.min(3,Number(p.lives)||0)))+"<span class=\"peli-token lost\">🐦</span>".repeat(Math.max(0,3-(Number(p.lives)||0)));return '<div class="killer-tv-player '+(p.name===m.currentPlayer&&!p.eliminated&&!m.winner?'current ':'')+(p.eliminated?'eliminated':'')+'"><div class="killer-tv-name">'+escapeDisplay(p.name)+'</div><div class="killer-tv-hearts">'+lives+'</div><div class="killer-tv-status">'+(p.eliminated?'ELIMINATED':(p.name===m.currentPlayer?'UP NOW':'IN THE GAME'))+'</div></div>'}).join("");
   const eventId=Number(m.eventId)||0;
-  if(eventId>lastKillerEventId&&m.event){lastKillerEventId=eventId;const isWinner=String(m.event).startsWith("winner:");const who=isWinner?String(m.event).slice(7):String(m.event);callDarts(isWinner?"Game shot! "+who+" wins Peli Killer!":who+" has been eliminated!","win");const overlay=document.createElement("div");overlay.className="killer-overlay";const strong=document.createElement("strong");strong.textContent=isWinner?who.toUpperCase()+" WINS!":"KILLER!";overlay.appendChild(strong);document.body.appendChild(overlay);setTimeout(()=>overlay.remove(),1900)}
+  if(eventId>lastKillerEventId&&m.event){lastKillerEventId=eventId;const isWinner=String(m.event).startsWith("winner:");const who=isWinner?String(m.event).slice(7):String(m.event);const overlay=document.createElement("div");overlay.className="killer-overlay";const strong=document.createElement("strong");strong.textContent=isWinner?who.toUpperCase()+" WINS!":"KILLER!";overlay.appendChild(strong);document.body.appendChild(overlay);setTimeout(()=>overlay.remove(),1900)}
   const updatedAt=Number(data.updatedAt||Date.now()),delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"☠ ")+(m.winner?"KILLER GAME COMPLETE":"PELI KILLER · LIVE")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
   return;
  }
@@ -174,7 +126,7 @@ function render(data){
  const winner=document.getElementById("winnerBanner");winner.hidden=!m.winner;winner.textContent=m.winner?String(m.winner).toUpperCase()+" WINS!":"";
  const updatedAt=Number(data.updatedAt||Date.now());const delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"● ")+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
 }
-async function poll(){try{if(!endpoint){statusEl.classList.remove("delayed");statusEl.textContent="Display setup required · waiting for sync connection";return}const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.classList.add("delayed");statusEl.textContent="⚠ SIGNAL DELAYED · Reconnecting to live scoreboard…"}finally{setTimeout(poll,2000)}}
+async function poll(){try{if(!endpoint){statusEl.classList.remove("delayed");statusEl.textContent="Display setup required · waiting for sync connection";return}const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.classList.add("delayed");statusEl.textContent="⚠ SIGNAL DELAYED · Reconnecting to live scoreboard…"}finally{setTimeout(poll,1000)}}
 poll();
 </script>
 </body></html>
