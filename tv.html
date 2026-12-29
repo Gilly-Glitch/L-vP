@@ -117,8 +117,10 @@ let lastKillerEventId=0;
 function escapeDisplay(value){const d=document.createElement("div");d.textContent=String(value??"");return d.innerHTML}
 function render(data){
  const welcome=document.getElementById("welcome"),live=document.getElementById("live"),killerLive=document.getElementById("killerLive");
- if(!data||!data.live){const killerWaiting=!data||!!(data&&(data.mode==="killer"||data.match?.mode==="killer"||data.game?.mode==="killer"));document.body.classList.toggle("killer-mode",killerWaiting);previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display=killerWaiting?"none":"block";document.getElementById("killerWelcome").style.display=killerWaiting?"flex":"none";statusEl.classList.remove("delayed");statusEl.textContent=killerWaiting?"☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME":"Lambwath vs Pelican · Waiting for the next match";return}
+ if(!data||!data.live){const killerWaiting=true;document.body.classList.add("killer-mode");previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display="none";document.getElementById("killerWelcome").style.display="flex";statusEl.classList.remove("delayed");statusEl.textContent="☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME";return}
  const m=data.match||data.game||data;
+ // This Worker is exclusively the standalone Peli Killer display. Never fall back to the VS welcome/scoreboard if the relay briefly returns a non-Killer snapshot.
+ if(data.mode!=="killer"&&m.mode!=="killer"){document.body.classList.add("killer-mode");previousSnapshot=null;killerLive.style.display="none";live.style.display="none";welcome.style.display="none";document.getElementById("killerWelcome").style.display="flex";statusEl.classList.remove("delayed");statusEl.textContent="☠ PELICAN KILLER DARTS · WAITING FOR THE NEXT GAME";return}
  if(data.mode==="killer"||m.mode==="killer"){
   document.body.classList.add("killer-mode");previousSnapshot=null;welcome.style.display="none";document.getElementById("killerWelcome").style.display="none";live.style.display="none";killerLive.style.display="block";statusEl.classList.remove("delayed");statusEl.textContent="● LIVE PELI KILLER · Connected";
   document.getElementById("killerTarget").textContent=m.target===null||m.target===undefined?"—":String(m.target);
