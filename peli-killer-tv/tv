@@ -48,7 +48,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#15
 .killer-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#7d1029ee,#10050af5 70%);animation:killerFlash 1.8s ease-out forwards}.killer-overlay strong{font-size:clamp(4rem,13vw,12rem);font-weight:1000;letter-spacing:.12em;color:#fff;text-shadow:0 0 25px #ff244f,0 0 90px #ff003c;animation:killerImpact 1.7s cubic-bezier(.16,.8,.2,1)}
 
 /* Killer is a standalone arena presentation, not a variation of the VS scoreboard. */
-body.killer-mode{background:radial-gradient(ellipse at 50% 20%,#35101b 0%,#160811 48%,#050307 100%)}
+body.killer-mode{background:#050307 url('/Killer-background.JPG') center center / cover no-repeat fixed;position:relative}body.killer-mode:before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,3,7,.48),rgba(5,3,7,.66))}body.killer-mode .wrap,body.killer-mode .standardLink,body.killer-mode .status{position:relative;z-index:1}
 body.killer-mode .wrap{max-width:none;width:100%;padding:clamp(18px,3vh,44px) clamp(16px,3vw,56px)}
 body.killer-mode #killerLive{max-width:1900px;min-height:82vh;display:flex;flex-direction:column;justify-content:center}
 body.killer-mode .killer-top{font-size:clamp(2rem,5vw,5rem);letter-spacing:.22em;color:#ff405f;margin-bottom:1.5vh;text-shadow:0 0 35px #ff174d88}
