@@ -5,3 +5,11 @@ compatibility_date = "2026-12-19"
 [[kv_namespaces]]
 binding = "LVP_STATE"
 id = "3737b67c160b4d26ae2df322a0741652"
+
+[[durable_objects.bindings]]
+name = "LIVE_STATE"
+class_name = "LiveState"
+
+[[migrations]]
+tag = "v1-live-state"
+new_sqlite_classes = ["LiveState"]
