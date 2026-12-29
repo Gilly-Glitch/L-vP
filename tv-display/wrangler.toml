@@ -1,5 +1,7 @@
-name = "quiet-wind-25ee"
-compatibility_date = "2026-12-19"
+name = "lvp-tv-screen"
+main = "worker.js"
+compatibility_date = "2026-12-29"
 
 [assets]
 directory = "./"
+binding = "ASSETS"
