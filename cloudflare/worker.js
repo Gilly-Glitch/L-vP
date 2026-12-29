@@ -17,8 +17,6 @@ export default {
       return new Response("Not found", { status:404, headers:cors });
     const room = url.searchParams.get("room") || "";
     if (!roomOk(room)) return json({error:"invalid room"},400);
-    if (!env.LVP_STATE) return json({error:"display storage is not configured"},503);
-
     if (path === "/publish" && request.method === "POST") {
       const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
       if(!env.PUBLISH_TOKEN||token!==env.PUBLISH_TOKEN)return json({error:"unauthorised"},401);
@@ -29,14 +27,23 @@ export default {
       if(payload.live&&(!payload.match||typeof payload.match!=="object"))return json({error:"match data required for live state"},400);
       const state={...payload,updatedAt:Date.now()},serialized=JSON.stringify(state);
       if(serialized.length>16384)return json({error:"payload too large"},413);
-      await env.LVP_STATE.put("room:"+room,serialized,{expirationTtl:86400});
+      if(!env.LIVE_STATE)return json({error:"live display storage is not configured"},503);
+      const id=env.LIVE_STATE.idFromName(room);
+      const stub=env.LIVE_STATE.get(id);
+      const saved=await stub.fetch("https://live-state.internal/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:serialized});
+      if(!saved.ok)return json({error:"could not save live state"},502);
       return json({ok:true,updatedAt:state.updatedAt});
     }
     if(path==="/state"&&request.method==="GET"){
-      const raw=await env.LVP_STATE.get("room:"+room);
-      return json({state:raw?JSON.parse(raw):null});
+      if(!env.LIVE_STATE)return json({error:"live display storage is not configured"},503);
+      const id=env.LIVE_STATE.idFromName(room);
+      const stub=env.LIVE_STATE.get(id);
+      const response=await stub.fetch("https://live-state.internal/state");
+      const raw=await response.text();
+      return new Response(raw,{status:response.status,headers:cors});
     }
 
+    if(!env.LVP_STATE)return json({error:"message storage is not configured"},503);
     if(path==="/messages"&&request.method==="POST"){
       const ip=request.headers.get("CF-Connecting-IP")||"unknown";
       const rateKey="message-rate:"+room+":"+ip;
@@ -73,3 +80,28 @@ export default {
     return new Response("Method not allowed",{status:405,headers:{...cors,"Allow":path==="/state"||path==="/messages/next"?"GET, OPTIONS":"POST, OPTIONS"}});
   }
 };
+
+
+// Durable Object provides strongly consistent, low-latency live scoreboard state.
+export class LiveState {
+  constructor(state, env) {
+    this.state = state;
+  }
+
+  async fetch(request) {
+    if (request.method === "PUT") {
+      const value = await request.text();
+      await this.state.storage.put("current", value);
+      return new Response(JSON.stringify({ok:true}), {
+        headers: {"Content-Type":"application/json", "Cache-Control":"no-store"}
+      });
+    }
+    if (request.method === "GET") {
+      const value = await this.state.storage.get("current");
+      return new Response(JSON.stringify({state:value ? JSON.parse(value) : null}), {
+        headers: {"Content-Type":"application/json", "Cache-Control":"no-store"}
+      });
+    }
+    return new Response("Method not allowed", {status:405});
+  }
+}
