@@ -145,9 +145,10 @@ function render(data){
      video.src="/Killer-winner.mp4";
      video.autoplay=true;video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");video.preload="auto";
      video.className="killer-winner-video";
-     const label=document.createElement("strong");
-     label.textContent=who.toUpperCase()+" WINS!";
-     overlay.append(video,label);
+     // The MP4 already contains the winner announcement, so do not add a second name banner.
+     // Loop continuously until a new game starts.
+     video.loop=true;
+     overlay.append(video);
      const holdWinner=()=>{
       if(!overlay.isConnected||overlay.classList.contains("killer-winner-hold"))return;
       overlay.innerHTML="";
@@ -156,7 +157,6 @@ function render(data){
       winner.textContent=who.toUpperCase()+" WINS!";
       overlay.appendChild(winner);
      };
-     video.addEventListener("ended",holdWinner,{once:true});
      video.addEventListener("error",()=>{const code=video.error?video.error.code:"unknown";statusEl.textContent="⚠ WINNER VIDEO FAILED · MEDIA ERROR "+code;holdWinner()},{once:true});
      document.body.appendChild(overlay);
      video.addEventListener("canplay",()=>video.play().catch(err=>{statusEl.textContent="⚠ WINNER VIDEO PLAY BLOCKED · "+(err&&err.name?err.name:"unknown");holdWinner()}),{once:true});
