@@ -148,6 +148,12 @@ function render(data){
      // Keep the winner's name centred over the looping video, with a translucent finish.
      // Loop continuously until the scoring app ends the game.
      video.loop=true;
+     // Some TV browsers ignore the native loop flag; explicitly restart at the end as a fallback.
+     video.addEventListener("ended",()=>{
+      if(!overlay.isConnected)return;
+      video.currentTime=0;
+      video.play().catch(()=>{statusEl.textContent="⚠ WINNER VIDEO RESTART BLOCKED"});
+     });
      const winnerName=document.createElement("strong");
      winnerName.textContent=who.toUpperCase()+" WINS!";
      overlay.append(video,winnerName);
