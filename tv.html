@@ -147,21 +147,16 @@ function render(data){
      video.src="/Killer-winner.mp4";
      video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.setAttribute("playsinline","");video.preload="auto";
      video.className="killer-winner-video";
-     // Use an explicit replay cycle: some TV browsers ignore the native loop flag.
-     video.loop=false;
-     let replayingWinnerVideo=false;
-     const restartWinnerVideo=()=>{
-      if(!overlay.isConnected||replayingWinnerVideo)return;
-      replayingWinnerVideo=true;
+     // Prefer the browser's native repeat mode; this is more reliable on older TV browsers.
+     video.loop=true;
+     video.setAttribute("loop","");
+     // Fallback for TV browsers that finish playback without honouring the loop attribute.
+     video.addEventListener("ended",()=>{
+      if(!overlay.isConnected)return;
       try{video.currentTime=0}catch(e){}
       const replay=video.play();
-      if(replay&&typeof replay.then==="function")replay.then(()=>{replayingWinnerVideo=false}).catch(()=>{replayingWinnerVideo=false;statusEl.textContent="⚠ WINNER VIDEO RESTART BLOCKED"});
-      else replayingWinnerVideo=false;
-     };
-     video.addEventListener("timeupdate",()=>{
-      if(Number.isFinite(video.duration)&&video.duration>0.5&&video.currentTime>=video.duration-0.3)restartWinnerVideo();
+      if(replay&&typeof replay.catch==="function")replay.catch(()=>{statusEl.textContent="⚠ WINNER VIDEO RESTART BLOCKED"});
      });
-     video.addEventListener("ended",restartWinnerVideo);
      const winnerName=document.createElement("strong");
      winnerName.textContent=who.toUpperCase()+" WINS!";
      overlay.append(video,winnerName);
