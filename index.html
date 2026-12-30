@@ -788,7 +788,7 @@
     .killer-score-entry label{display:block;text-align:center;color:#f4dce1;font-weight:800;letter-spacing:.06em;margin:0 0 10px}
     .killer-score-entry input{display:block;width:100%;box-sizing:border-box;border:1px solid #a64b60;border-radius:12px;background:#090d15;color:#fff;padding:14px;font-size:2rem!important;font-weight:900;text-align:center;outline:none}
     .killer-score-entry input:focus{border-color:#ff7185;box-shadow:0 0 0 3px #ff526833}
-    .killer-score-entry #killerSubmitScore{width:100%;margin-top:12px;padding:14px;font-size:1.05rem;font-weight:900}
+    .killer-score-actions{display:flex;gap:8px;margin-top:12px}.killer-score-actions button{min-width:0;padding:14px 10px;font-size:1rem;font-weight:900}.killer-score-actions #killerSubmitScore{flex:1}.killer-score-actions #killerUndo{flex:0 0 34%}
     .killer-score-entry .killer-result{margin-top:12px}
     .killer-phone-heading{text-align:center;color:#ff5268;font-size:1.8rem;font-weight:1000;letter-spacing:.22em}.killer-phone-heading small{display:block;color:#c7aeb4;font-size:.65rem;letter-spacing:.12em;margin-top:4px}
     .killer-target-label{text-align:center;color:#b8a7ad;letter-spacing:.18em;font-size:.75rem;margin-top:18px}.killer-phone-target{text-align:center;color:#fff;font-size:4rem;font-weight:1000;line-height:1.1;text-shadow:0 0 25px #ff234c66}
@@ -2337,11 +2337,11 @@
     <div class="killer-score-entry">
       <label for="killerScoreInput">ENTER YOUR SCORE · 0–180</label>
       <input id="killerScoreInput" type="number" min="0" max="180" step="1" inputmode="numeric" placeholder="0–180">
-      <button id="killerSubmitScore" class="btn btn-primary">Submit score</button>
+      <div class="killer-score-actions"><button id="killerSubmitScore" class="btn btn-primary">Submit score</button><button id="killerUndo" class="btn btn-secondary">Undo</button></div>
       <div id="killerResult" class="killer-result" aria-live="polite"></div>
     </div>
     <div id="killerPhonePlayers" class="killer-phone-players"></div>
-    <div style="display:flex;gap:8px;margin-top:12px;"><button id="killerUndo" class="btn btn-secondary" style="flex:1;">Undo</button><button id="killerEnd" class="btn btn-secondary" style="flex:1;">End game</button></div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><button id="killerEnd" class="btn btn-secondary" style="flex:1;">End game</button></div>
   </div></div>
   <script>
     // ==================== STATE ====================
