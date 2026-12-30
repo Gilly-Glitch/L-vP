@@ -3098,9 +3098,9 @@
       overlay.appendChild(ring);
       const title = document.createElement("div");
       title.className = "winner-celebration-title";
-      title.textContent = "GAME SHOT!";
+      title.textContent = String(winnerName || "").toUpperCase() + " WINS!";
       const sub = document.createElement("small");
-      sub.textContent = "LEG COMPLETE";
+      sub.textContent = "WINNING DART";
       title.appendChild(sub);
       overlay.appendChild(title);
       for (let i = 0; i < 42; i++) {
