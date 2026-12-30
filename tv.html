@@ -135,26 +135,26 @@ function render(data){
   if(eventId>lastKillerEventId&&m.event){
    lastKillerEventId=eventId;
    const isWinner=String(m.event).startsWith("winner:");
-   const who=isWinner?String(m.event).slice(7):String(m.event);
-   const winnerKey=who.trim().toLowerCase();
-   if(!isWinner||winnerOverlayShownFor!==winnerKey){
-    document.querySelectorAll(".killer-winner-hold,.killer-overlay").forEach(el=>el.remove());
-    const overlay=document.createElement("div");
-    overlay.className=isWinner?"killer-overlay killer-video-overlay":"killer-overlay";
-    if(isWinner){
+   if(isWinner){
+    const who=String(m.event).slice(7);
+    const winnerKey=who.trim().toLowerCase();
+    if(winnerOverlayShownFor!==winnerKey){
+     document.querySelectorAll(".killer-winner-hold,.killer-overlay").forEach(el=>el.remove());
      winnerOverlayShownFor=winnerKey;
+     const overlay=document.createElement("div");
+     overlay.className="killer-overlay killer-video-overlay";
      const video=document.createElement("video");
      video.src="/Killer-winner.mp4";
-     video.autoplay=true;video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");video.preload="auto";
+     video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.setAttribute("playsinline","");video.preload="auto";
      video.className="killer-winner-video";
-     // Keep the winner's name centred over the looping video, with a translucent finish.
-     // Loop continuously until the scoring app ends the game.
      video.loop=true;
-     // Some TV browsers ignore the native loop flag; explicitly restart at the end as a fallback.
      video.addEventListener("ended",()=>{
       if(!overlay.isConnected)return;
-      video.currentTime=0;
-      video.play().catch(()=>{statusEl.textContent="⚠ WINNER VIDEO RESTART BLOCKED"});
+      setTimeout(()=>{
+       if(!overlay.isConnected)return;
+       try{video.currentTime=0}catch(e){}
+       video.play().catch(()=>{statusEl.textContent="⚠ WINNER VIDEO RESTART BLOCKED"});
+      },250);
      });
      const winnerName=document.createElement("strong");
      winnerName.textContent=who.toUpperCase()+" WINS!";
@@ -165,16 +165,10 @@ function render(data){
       video.play().catch(err=>{statusEl.textContent="⚠ WINNER VIDEO PLAY BLOCKED · "+(err&&err.name?err.name:"unknown")});
      };
      video.addEventListener("canplay",tryWinnerPlayback,{once:true});
+     video.addEventListener("loadeddata",tryWinnerPlayback,{once:true});
      video.addEventListener("error",()=>{const code=video.error?video.error.code:"unknown";statusEl.textContent="⚠ WINNER VIDEO FAILED · MEDIA ERROR "+code},{once:true});
      video.load();
      tryWinnerPlayback();
-    }else{
-     winnerOverlayShownFor="";
-     const strong=document.createElement("strong");
-     strong.textContent="KILLER!";
-     overlay.appendChild(strong);
-     document.body.appendChild(overlay);
-     setTimeout(()=>overlay.remove(),1900);
     }
    }
   }
