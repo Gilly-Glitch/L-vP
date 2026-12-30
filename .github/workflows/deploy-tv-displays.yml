@@ -63,7 +63,8 @@ jobs:
         run: |
           mkdir -p .deploy/killer/assets
           cp tv.html .deploy/killer/assets/tv.html
-          cp public/images/Killer-background.JPG .deploy/killer/assets/Killer-background.JPG
+          mkdir -p .deploy/killer/assets/images
+          cp public/images/Killer-background.JPG .deploy/killer/assets/images/Killer-background.JPG
           cat > .deploy/killer/worker.js <<'EOF'
           export default {
             async fetch(request, env) {
