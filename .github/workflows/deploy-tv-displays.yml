@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "tv-display/tv.html"
+      - "tv.html"
   workflow_dispatch:
 
 permissions:
