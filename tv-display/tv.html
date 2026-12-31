@@ -346,6 +346,31 @@ function render(data){
  const updatedAt=Number(data.updatedAt||Date.now());const delayed=Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=(delayed?"⚠ SIGNAL DELAYED · ":"● ")+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
 }
 async function poll(){try{if(!endpoint){statusEl.classList.remove("delayed");statusEl.textContent="Display setup required · waiting for sync connection";return}const r=await fetch(endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room),{cache:"no-store"});if(!r.ok)throw Error("sync unavailable");const j=await r.json();render(j.state||null)}catch(e){statusEl.classList.add("delayed");statusEl.textContent="⚠ SIGNAL DELAYED · Reconnecting to live scoreboard…"}finally{setTimeout(poll,500)}}
+
+// Keep the TV awake in every display mode where the browser supports Screen Wake Lock.
+let tvWakeLock = null;
+let tvWakeLockRequesting = false;
+async function keepTvAwake() {
+ if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || tvWakeLockRequesting) return;
+ if (tvWakeLock && !tvWakeLock.released) return;
+ tvWakeLockRequesting = true;
+ try {
+  tvWakeLock = await navigator.wakeLock.request("screen");
+  tvWakeLock.addEventListener("release", () => { tvWakeLock = null; });
+ } catch (error) {
+  // Some TV browsers do not implement Wake Lock or may deny the request.
+  tvWakeLock = null;
+ } finally {
+  tvWakeLockRequesting = false;
+ }
+}
+document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState === "visible") keepTvAwake();
+ else tvWakeLock = null;
+});
+window.addEventListener("focus", keepTvAwake);
+keepTvAwake();
+
 poll();
 </script>
 </body></html>
