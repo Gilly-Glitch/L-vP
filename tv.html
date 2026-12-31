@@ -192,6 +192,31 @@ function render(data){
  const updatedAt=Number(data.updatedAt||Date.now());const killerMode=data.mode==="killer"||m.mode==="killer";const delayed=!killerMode&&Date.now()-updatedAt>15000;statusEl.classList.toggle("delayed",delayed);statusEl.textContent=killerMode?"● LIVE PELI KILLER · Connected":(delayed?"⚠ SIGNAL DELAYED · ":"● ")+(m.completed?"MATCH COMPLETE":"LIVE SCOREBOARD")+" · Last update "+new Date(updatedAt).toLocaleTimeString();
 }
 async function poll(){try{if(!endpoint){statusEl.classList.remove("delayed");statusEl.textContent="Display setup required · waiting for sync connection";return}const stateUrl=endpoint.replace(/\/$/,"")+"/state?room="+encodeURIComponent(room)+"&_="+Date.now();const r=await fetch(stateUrl,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const raw=await r.text();let j;try{j=JSON.parse(raw)}catch{throw Error("Invalid relay response")}render(j.state||null)}catch(e){statusEl.classList.add("delayed");statusEl.textContent="⚠ TV CONNECTION ERROR · "+(e&&e.message?e.message:"Unable to reach relay")}finally{setTimeout(poll,500)}}
+
+// Keep the TV awake in every display mode where the browser supports Screen Wake Lock.
+let tvWakeLock = null;
+let tvWakeLockRequesting = false;
+async function keepTvAwake() {
+ if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || tvWakeLockRequesting) return;
+ if (tvWakeLock && !tvWakeLock.released) return;
+ tvWakeLockRequesting = true;
+ try {
+  tvWakeLock = await navigator.wakeLock.request("screen");
+  tvWakeLock.addEventListener("release", () => { tvWakeLock = null; });
+ } catch (error) {
+  // Some TV browsers do not implement Wake Lock or may deny the request.
+  tvWakeLock = null;
+ } finally {
+  tvWakeLockRequesting = false;
+ }
+}
+document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState === "visible") keepTvAwake();
+ else tvWakeLock = null;
+});
+window.addEventListener("focus", keepTvAwake);
+keepTvAwake();
+
 poll();
 </script>
 </body></html>
