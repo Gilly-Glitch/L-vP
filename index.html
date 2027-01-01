@@ -2795,14 +2795,25 @@
       }
       renderMatchList("r1Matches", r1);
 
+      const navTabs = document.querySelectorAll(".nav-tabs");
+      const r1Panel = document.getElementById("round1");
+      const r2Panel = document.getElementById("round2");
+      const r3Panel = document.getElementById("round3");
       if (state.appMode === "singles" || state.appMode === "doubles") {
-        document.querySelectorAll(".nav-tabs").forEach(el => el.classList.add("hidden"));
-        const r2 = document.getElementById("round2");
-        const r3 = document.getElementById("round3");
-        if (r2) r2.classList.add("hidden");
-        if (r3) r3.classList.add("hidden");
-        const r1p = document.getElementById("round1");
-        if (r1p) r1p.classList.remove("hidden");
+        navTabs.forEach(el => el.classList.add("hidden"));
+        if (r2Panel) r2Panel.classList.add("hidden");
+        if (r3Panel) r3Panel.classList.add("hidden");
+        if (r1Panel) r1Panel.classList.remove("hidden");
+      } else {
+        // Always restore the full three-round Rivals overview when returning
+        // from a standalone Singles or Doubles game.
+        navTabs.forEach(el => el.classList.remove("hidden"));
+        if (r1Panel) r1Panel.classList.remove("hidden");
+        if (r2Panel) r2Panel.classList.remove("hidden");
+        if (r3Panel) r3Panel.classList.remove("hidden");
+        document.querySelectorAll(".nav-tab").forEach(tab => {
+          tab.classList.toggle("active", tab.dataset.tab === "round1");
+        });
       }
 
       // Round 2
