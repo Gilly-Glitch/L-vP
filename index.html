@@ -3185,7 +3185,7 @@
       if (remaining === 0) {
         // This side wins the game
         g.over = true;
-        g.history.push({ type: "win", side: side.name, matchplayBefore: state.matchplay ? { ...state.matchplay } : null, singlesLegBefore: state.singlesLeg || 1 });
+        g.history.push({ type: "win", side: side.name, matchplayBefore: state.matchplay ? { ...state.matchplay } : null, singlesLegBefore: state.singlesLeg || 1, pendingStarterBefore: typeof pendingStarter === "number" ? pendingStarter : 0 });
         const m = state.matches.find(x => x.id === g.matchId);
         m.status = "completed";
         m.winner = side.id;
@@ -3226,6 +3226,8 @@
         }
         const matchplayActive = !!state.matchplay?.enabled && (state.appMode === "singles" || state.appMode === "doubles");
         const continueMatchplay = matchplayActive && !matchplayMatchWinner;
+        // Matchplay alternates the opening throw between sides for every new leg.
+        if (continueMatchplay) pendingStarter = 1 - (typeof pendingStarter === "number" ? pendingStarter : 0);
         if ((state.appMode === "singles" || state.appMode === "doubles") && (!matchplayActive || continueMatchplay)) {
           state.singlesLeg = (state.singlesLeg || 1) + 1;
           const sc = state.singlesScoreType || m.startScore || 501;
@@ -3303,6 +3305,7 @@
       if (last.type === "win") {
         // Restore Matchplay counters and remove the queued next leg when undoing a checkout.
         if (last.matchplayBefore) state.matchplay = { ...last.matchplayBefore };
+        if (last.pendingStarterBefore != null) pendingStarter = last.pendingStarterBefore;
         if (last.singlesLegBefore != null) {
           state.singlesLeg = last.singlesLegBefore;
           const prefix = state.appMode === "doubles" ? "doubles-leg-" : "singles-leg-";
