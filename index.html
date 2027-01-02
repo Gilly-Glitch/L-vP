@@ -2048,6 +2048,15 @@
           <option value="301">301</option>
           <option value="701">701</option>
         </select>
+        <div class="card" style="margin:10px 0;padding:12px;background:#101722;">
+          <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700;"><input type="checkbox" id="singlesMatchplayEnabled" style="width:18px;height:18px;margin:0;"> Enable Matchplay</label>
+          <div id="singlesMatchplayOptions" class="hidden" style="margin-top:10px;">
+            <label>Match format</label><select id="singlesMatchplayFormat"><option value="legs">Leg Play</option><option value="sets">Set Play</option></select>
+            <div id="singlesLegPlayOptions"><label>First to how many legs?</label><select id="singlesLegsToWin"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>15</option><option>18</option></select></div>
+            <div id="singlesSetPlayOptions" class="hidden"><label>First to how many sets?</label><select id="singlesSetsToWin"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select><label>Legs per set (first to)</label><select id="singlesLegsPerSet"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--text);"><input type="checkbox" id="singlesWinByTwo" style="width:18px;height:18px;margin:0;"> Win by 2 clear legs</label>
+          </div>
+        </div>
         <label style="margin-top:8px;">Who throws first?</label>
         <div class="starter-choice">
           <button type="button" class="btn btn-secondary" id="singlesStartP1" style="flex:1;outline:2px solid var(--accent);">Player 1 first</button>
@@ -2081,6 +2090,15 @@
           <option value="301">301</option>
           <option value="701">701</option>
         </select>
+        <div class="card" style="margin:10px 0;padding:12px;background:#101722;">
+          <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700;"><input type="checkbox" id="doublesMatchplayEnabled" style="width:18px;height:18px;margin:0;"> Enable Matchplay</label>
+          <div id="doublesMatchplayOptions" class="hidden" style="margin-top:10px;">
+            <label>Match format</label><select id="doublesMatchplayFormat"><option value="legs">Leg Play</option><option value="sets">Set Play</option></select>
+            <div id="doublesLegPlayOptions"><label>First to how many legs?</label><select id="doublesLegsToWin"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>15</option><option>18</option></select></div>
+            <div id="doublesSetPlayOptions" class="hidden"><label>First to how many sets?</label><select id="doublesSetsToWin"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select><label>Legs per set (first to)</label><select id="doublesLegsPerSet"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--text);"><input type="checkbox" id="doublesWinByTwo" style="width:18px;height:18px;margin:0;"> Win by 2 clear legs</label>
+          </div>
+        </div>
         <label style="margin-top:8px;">Who throws first?</label>
         <div class="starter-choice">
           <button type="button" class="btn btn-secondary" id="doublesStartA" style="flex:1;outline:2px solid var(--accent);">Pair A first</button>
@@ -2370,6 +2388,7 @@
       singlesStarter: 0,
       singlesLeg: 1,
       singlesScoreType: 501,
+      matchplay: null,
       lastSpokenCheckout: null,
       voiceEnabled: true,
       teamNames: { lamb: "Lambwath", pel: "Pelican" },
@@ -2396,6 +2415,9 @@
           currentMatchId: state.currentMatchId,
           game: state.game,
           killerGame: state.killerGame,
+          matchplay: state.matchplay,
+          singlesLeg: state.singlesLeg,
+          pendingStarter: typeof pendingStarter === "number" ? pendingStarter : 0,
           savedAt: Date.now()
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -2521,8 +2543,11 @@
               currentPlayer: g.sides[g.currentSide] && !g.over ? g.sides[g.currentSide].name : "",
               turnType: state.appMode === "singles" ? "player" : "side",
               appMode: state.appMode,
-              winner: g.over ? (g.history.slice().reverse().find(entry => entry.type === "win") || {}).side || "" : "",
-              completed: !!g.over
+              matchplay: state.matchplay?.enabled ? { ...state.matchplay } : null,
+              winner: g.over && (!state.matchplay?.enabled || state.matchplay.winner) ? (g.history.slice().reverse().find(entry => entry.type === "win") || {}).side || "" : "",
+              matchplayOutcome: g.over && state.matchplay?.enabled ? state.matchplay.lastOutcome || "" : "",
+              matchplayWinnerName: g.over && state.matchplay?.enabled ? state.matchplay.lastWinner || "" : "",
+              completed: !!g.over && (!state.matchplay?.enabled || !!state.matchplay.winner)
             } : null
           };
           displayPublishPending = { endpoint, token, payload };
@@ -2543,6 +2568,9 @@
         state.currentMatchId = data.currentMatchId || null;
         state.game = data.game || null;
         state.killerGame = data.killerGame || null;
+        state.matchplay = data.matchplay || null;
+        if (Number.isFinite(Number(data.singlesLeg)) && Number(data.singlesLeg) > 0) state.singlesLeg = Number(data.singlesLeg);
+        if (typeof data.pendingStarter === "number") pendingStarter = data.pendingStarter;
         return true;
       } catch (e) {
         console.warn("Could not load state", e);
@@ -2883,14 +2911,22 @@
       }
       // If already has players assigned (ready), ask who starts then play
       if (m.status === "ready" && m.lambPlayers.length && m.pelPlayers.length) {
-        if (state.appMode === "singles" || state.appMode === "doubles") {
-          const p1 = (m.lambPlayers || []).join(" & ") || "Pair A";
-          const p2 = (m.pelPlayers || []).join(" & ") || "Pair B";
-          const p1First = confirm("Who throws first?\n\nOK = " + p1 + " first\nCancel = " + p2 + " first");
-          pendingStarter = p1First ? 0 : 1;
-        } else {
-          const lambFirst = confirm("Who throws first?\n\nOK = " + teamLamb() + " first\nCancel = " + teamPel() + " first");
-          pendingStarter = lambFirst ? 0 : 1;
+        // Matchplay legs alternate the throw automatically. Do not show the
+        // normal starter prompt on later legs, as it would overwrite the
+        // pending starter saved when the previous leg finished.
+        const mp = state.matchplay;
+        const completedMatchplayLegs = mp ? Number(mp.lambLegs || 0) + Number(mp.pelLegs || 0) + (Number(mp.lambSets || 0) + Number(mp.pelSets || 0)) * Number(mp.legsPerSet || 0) : 0;
+        const continuingMatchplay = !!(mp?.enabled && (Number(state.singlesLeg || 1) > 1 || completedMatchplayLegs > 0));
+        if (!continuingMatchplay) {
+          if (state.appMode === "singles" || state.appMode === "doubles") {
+            const p1 = (m.lambPlayers || []).join(" & ") || "Pair A";
+            const p2 = (m.pelPlayers || []).join(" & ") || "Pair B";
+            const p1First = confirm("Who throws first?\n\nOK = " + p1 + " first\nCancel = " + p2 + " first");
+            pendingStarter = p1First ? 0 : 1;
+          } else {
+            const lambFirst = confirm("Who throws first?\n\nOK = " + teamLamb() + " first\nCancel = " + teamPel() + " first");
+            pendingStarter = lambFirst ? 0 : 1;
+          }
         }
         startPlay(m);
         return;
@@ -2920,11 +2956,12 @@
 
       matchScreen.classList.add("hidden");
       assignScreen.classList.remove("hidden");
-      pendingStarter = 0;
+      const continuingMatchplay = !!(state.matchplay?.enabled && Number(state.singlesLeg || 1) > 1);
+      if (!continuingMatchplay) pendingStarter = 0;
       const sl = document.getElementById("startLambBtn");
       const sp = document.getElementById("startPelBtn");
-      if (sl) sl.style.outline = "2px solid var(--accent)";
-      if (sp) sp.style.outline = "none";
+      if (sl) sl.style.outline = pendingStarter === 0 ? "2px solid var(--accent)" : "none";
+      if (sp) sp.style.outline = pendingStarter === 1 ? "2px solid var(--accent)" : "none";
     }
 
     function renderChips(containerId, allPlayers, selected, team) {
@@ -3161,7 +3198,7 @@
       if (remaining === 0) {
         // This side wins the game
         g.over = true;
-        g.history.push({ type: "win", side: side.name });
+        g.history.push({ type: "win", side: side.name, matchplayBefore: state.matchplay ? { ...state.matchplay } : null, singlesLegBefore: state.singlesLeg || 1, pendingStarterBefore: typeof pendingStarter === "number" ? pendingStarter : 0 });
         const m = state.matches.find(x => x.id === g.matchId);
         m.status = "completed";
         m.winner = side.id;
@@ -3173,16 +3210,47 @@
           lamb: threeDartAvg(g.sides[0]),
           pel: threeDartAvg(g.sides[1])
         };
-        // Singles / Doubles: prepare next unlimited leg
-        if (state.appMode === "singles" || state.appMode === "doubles") {
+        // Matchplay tracks legs and sets across successive 501 games.
+        let matchplayLegWinner = false;
+        let matchplaySetWinner = false;
+        let matchplayMatchWinner = false;
+        if (state.matchplay?.enabled && (state.appMode === "singles" || state.appMode === "doubles")) {
+          const mp = state.matchplay;
+          const key = side.id === "lamb" ? "lambLegs" : "pelLegs";
+          mp[key] = Number(mp[key] || 0) + 1;
+          const otherLegs = Number(mp[side.id === "lamb" ? "pelLegs" : "lambLegs"] || 0);
+          const legTarget = mp.format === "sets" ? mp.legsPerSet : mp.legsToWin;
+          const legGap = mp[key] - otherLegs;
+          const reachedLegTarget = mp[key] >= legTarget && (!mp.winByTwo || legGap >= 2);
+          if (mp.format === "sets" && reachedLegTarget) {
+            matchplaySetWinner = true;
+            const setKey = side.id === "lamb" ? "lambSets" : "pelSets";
+            mp[setKey] = Number(mp[setKey] || 0) + 1;
+            mp.lambLegs = 0; mp.pelLegs = 0;
+            matchplayMatchWinner = mp[setKey] >= mp.setsToWin;
+            if (!matchplayMatchWinner) mp.currentSet = Number(mp.currentSet || 1) + 1;
+          } else if (mp.format === "legs") {
+            matchplayMatchWinner = reachedLegTarget;
+          }
+          mp.lastOutcome = matchplayMatchWinner ? "MATCH" : matchplaySetWinner ? "SET" : "LEG";
+          mp.lastWinner = side.name;
+          if (matchplayMatchWinner) mp.winner = side.id;
+          matchplayLegWinner = true;
+        }
+        const matchplayActive = !!state.matchplay?.enabled && (state.appMode === "singles" || state.appMode === "doubles");
+        const continueMatchplay = matchplayActive && !matchplayMatchWinner;
+        // Matchplay alternates the opening throw between sides for every new leg.
+        if (continueMatchplay) pendingStarter = 1 - (typeof pendingStarter === "number" ? pendingStarter : 0);
+        if ((state.appMode === "singles" || state.appMode === "doubles") && (!matchplayActive || continueMatchplay)) {
           state.singlesLeg = (state.singlesLeg || 1) + 1;
           const sc = state.singlesScoreType || m.startScore || 501;
           const isD = state.appMode === "doubles";
+          const mpLabel = matchplayActive ? (state.matchplay.format === "sets" ? "Set " + state.matchplay.currentSet + " · Leg " + (state.matchplay.lambLegs + state.matchplay.pelLegs + 1) : "Leg " + state.singlesLeg) : "Leg " + state.singlesLeg;
           state.matches.push({
             id: (isD ? "doubles-leg-" : "singles-leg-") + state.singlesLeg,
             round: 1,
             type: isD ? "doubles" : "singles",
-            label: "Leg " + state.singlesLeg + " · " + sc,
+            label: mpLabel + " · " + sc,
             startScore: sc,
             requiredPlayers: isD ? 2 : 1,
             status: "ready",
@@ -3196,11 +3264,14 @@
 
         const avg = threeDartAvg(side);
         const avgText = avg != null ? avg.toFixed(1) : "—";
-        document.getElementById("gameWinnerText").textContent = String(side.name || "").toUpperCase() + " WINS!";
+        const winnerHeading = matchplayActive ? (matchplayMatchWinner ? "MATCH WON!" : matchplaySetWinner ? "SET WON!" : "LEG WON!") : "WINS!";
+        document.getElementById("gameWinnerText").textContent = matchplayActive ? (matchplayMatchWinner ? String(side.name || "").toUpperCase() + " WINS THE MATCH!" : String(side.name || "").toUpperCase() + " — " + winnerHeading) : String(side.name || "").toUpperCase() + " WINS!";
         triggerWinnerCelebration(side.name);
+        const mpScore = state.matchplay;
+        const mpSummary = matchplayActive ? (mpScore.format === "sets" ? "Sets " + mpScore.lambSets + "–" + mpScore.pelSets + " · Legs " + mpScore.lambLegs + "–" + mpScore.pelLegs : "Legs " + mpScore.lambLegs + "–" + mpScore.pelLegs) : "";
         document.getElementById("gameWinnerSub").textContent =
           "3-dart average: " + avgText +
-          (state.appMode === "singles" ? "" : (" · Game point for " + (side.id === "lamb" ? teamLamb() : teamPel())));
+          (matchplayActive ? " · " + mpSummary : (state.appMode === "singles" ? "" : (" · Game point for " + (side.id === "lamb" ? teamLamb() : teamPel()))));
         if (typeof speakGameShot === "function") speakGameShot(side.name);
         document.getElementById("gameWinner").classList.remove("hidden");
         document.getElementById("playArea").classList.add("hidden");
@@ -3219,8 +3290,9 @@
     function registerBust() {
       const g = state.game;
       const side = g.sides[g.currentSide];
-      side.dartsThrown = (side.dartsThrown || 0) + dartsUsedThisTurn();
-      g.history.push({ type: "bust", side: side.name });
+      const darts = dartsUsedThisTurn();
+      side.dartsThrown = (side.dartsThrown || 0) + darts;
+      g.history.push({ type: "bust", side: side.name, darts });
       g.currentSide = 1 - g.currentSide;
       g.input = "";
       updatePlayUI();
@@ -3245,19 +3317,41 @@
 
       const last = g.history.pop();
       if (last.type === "win") {
+        // Restore Matchplay counters and remove the queued next leg when undoing a checkout.
+        if (last.matchplayBefore) state.matchplay = { ...last.matchplayBefore };
+        if (last.pendingStarterBefore != null) pendingStarter = last.pendingStarterBefore;
+        if (last.singlesLegBefore != null) {
+          state.singlesLeg = last.singlesLegBefore;
+          const prefix = state.appMode === "doubles" ? "doubles-leg-" : "singles-leg-";
+          state.matches = state.matches.filter(item => {
+            if (!item.id || !item.id.startsWith(prefix)) return true;
+            const legNumber = Number(item.id.slice(prefix.length));
+            return !Number.isFinite(legNumber) || legNumber <= last.singlesLegBefore;
+          });
+        }
         // already handled, also need the score entry
         if (g.history.length) {
           const scoreEntry = g.history.pop();
           if (scoreEntry.type === "score") {
             const s = g.sides.find(x => x.name === scoreEntry.side);
-            if (s) s.score = scoreEntry.remaining + scoreEntry.value;
+            if (s) {
+              s.score = scoreEntry.remaining + scoreEntry.value;
+              s.pointsScored = Math.max(0, (s.pointsScored || 0) - scoreEntry.value);
+              s.dartsThrown = Math.max(0, (s.dartsThrown || 0) - (scoreEntry.darts || 0));
+            }
           }
         }
       } else if (last.type === "score") {
         const s = g.sides.find(x => x.name === last.side);
-        if (s) s.score = last.remaining + last.value;
+        if (s) {
+          s.score = last.remaining + last.value;
+          s.pointsScored = Math.max(0, (s.pointsScored || 0) - last.value);
+          s.dartsThrown = Math.max(0, (s.dartsThrown || 0) - (last.darts || 0));
+        }
+      } else if (last.type === "bust") {
+        const s = g.sides.find(x => x.name === last.side);
+        if (s && last.darts) s.dartsThrown = Math.max(0, (s.dartsThrown || 0) - last.darts);
       }
-      // bust: just remove
 
       // set current side to the one that just acted
       if (last.side) {
@@ -4155,6 +4249,7 @@ function dartsUsedThisTurn() {
         document.querySelectorAll(".app-mode-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.appMode = btn.dataset.appmode;
+        if (state.appMode !== "singles" && state.appMode !== "doubles") state.matchplay = null;
         const rivals = document.getElementById("rivalsSetup");
         const singles = document.getElementById("singlesSetup");
         const doubles = document.getElementById("doublesSetup");
@@ -4184,6 +4279,35 @@ function dartsUsedThisTurn() {
         }
       });
     });
+
+
+    // Matchplay setup controls are shared by Singles and Doubles.
+    ["singles","doubles"].forEach(kind => {
+      const enabled = document.getElementById(kind + "MatchplayEnabled");
+      const options = document.getElementById(kind + "MatchplayOptions");
+      const format = document.getElementById(kind + "MatchplayFormat");
+      const legOptions = document.getElementById(kind + "LegPlayOptions");
+      const setOptions = document.getElementById(kind + "SetPlayOptions");
+      if (enabled && options) enabled.addEventListener("change", () => options.classList.toggle("hidden", !enabled.checked));
+      if (format) format.addEventListener("change", () => {
+        const sets = format.value === "sets";
+        if (legOptions) legOptions.classList.toggle("hidden", sets);
+        if (setOptions) setOptions.classList.toggle("hidden", !sets);
+      });
+    });
+    function readMatchplaySettings(kind) {
+      const enabled = !!document.getElementById(kind + "MatchplayEnabled")?.checked;
+      if (!enabled) return null;
+      const format = document.getElementById(kind + "MatchplayFormat")?.value || "legs";
+      return {
+        enabled: true,
+        format,
+        legsToWin: Number(document.getElementById(kind + "LegsToWin")?.value || 5),
+        setsToWin: Number(document.getElementById(kind + "SetsToWin")?.value || 3),
+        legsPerSet: Number(document.getElementById(kind + "LegsPerSet")?.value || 3),
+        winByTwo: !!document.getElementById(kind + "WinByTwo")?.checked
+      };
+    }
 
     let singlesStarter = 0;
     const sStart1 = document.getElementById("singlesStartP1");
@@ -4223,6 +4347,8 @@ function dartsUsedThisTurn() {
       }];
       pendingStarter = singlesStarter;
       state.appMode = "singles";
+      state.matchplay = readMatchplaySettings("singles");
+      if (state.matchplay) Object.assign(state.matchplay, { lambLegs: 0, pelLegs: 0, lambSets: 0, pelSets: 0, currentSet: 1 });
 
       // Remove team branding for singles
       const title = document.getElementById("appTitle");
@@ -4283,6 +4409,8 @@ function dartsUsedThisTurn() {
       }];
       pendingStarter = doublesStarter;
       state.appMode = "doubles";
+      state.matchplay = readMatchplaySettings("doubles");
+      if (state.matchplay) Object.assign(state.matchplay, { lambLegs: 0, pelLegs: 0, lambSets: 0, pelSets: 0, currentSet: 1 });
 
       const title = document.getElementById("appTitle");
       if (title) title.textContent = nameA + " vs " + nameB;
