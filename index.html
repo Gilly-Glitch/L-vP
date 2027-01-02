@@ -2543,7 +2543,9 @@
               appMode: state.appMode,
               matchplay: state.matchplay?.enabled ? { ...state.matchplay } : null,
               winner: g.over && (!state.matchplay?.enabled || state.matchplay.winner) ? (g.history.slice().reverse().find(entry => entry.type === "win") || {}).side || "" : "",
-              completed: !!g.over
+              matchplayOutcome: g.over && state.matchplay?.enabled ? state.matchplay.lastOutcome || "" : "",
+              matchplayWinnerName: g.over && state.matchplay?.enabled ? state.matchplay.lastWinner || "" : "",
+              completed: !!g.over && (!state.matchplay?.enabled || !!state.matchplay.winner)
             } : null
           };
           displayPublishPending = { endpoint, token, payload };
@@ -3217,6 +3219,8 @@
           } else if (mp.format === "legs") {
             matchplayMatchWinner = reachedLegTarget;
           }
+          mp.lastOutcome = matchplayMatchWinner ? "MATCH" : matchplaySetWinner ? "SET" : "LEG";
+          mp.lastWinner = side.name;
           if (matchplayMatchWinner) mp.winner = side.id;
           matchplayLegWinner = true;
         }
