@@ -2416,6 +2416,7 @@
           game: state.game,
           killerGame: state.killerGame,
           matchplay: state.matchplay,
+          pendingStarter: typeof pendingStarter === "number" ? pendingStarter : 0,
           savedAt: Date.now()
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -2567,6 +2568,7 @@
         state.game = data.game || null;
         state.killerGame = data.killerGame || null;
         state.matchplay = data.matchplay || null;
+        if (typeof data.pendingStarter === "number") pendingStarter = data.pendingStarter;
         return true;
       } catch (e) {
         console.warn("Could not load state", e);
