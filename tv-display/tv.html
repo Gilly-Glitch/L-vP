@@ -270,13 +270,14 @@ function renderTotals(data){
  totals.hidden=!(data?.matchActive||data?.gameActive||data?.live);
  const singles=t.appMode==="singles";
  const rivals=t.appMode==="rivals";
+ const mp=data?.match?.matchplay;
  const legsMode=singles||rivals;
  const playerMode=singles||t.appMode==="doubles";
- document.getElementById("totalsTitle").textContent=legsMode?"Legs won":"Match totals";
+ document.getElementById("totalsTitle").textContent=mp?.enabled?(mp.format==="sets"?"Matchplay · Sets (legs)":"Matchplay · Legs"):(legsMode?"Legs won":"Match totals");
  document.getElementById("lambTotalName").textContent=playerMode?(t.lambPlayer||"Lambwath"):(data.teamNames?.lamb||"Lambwath");
  document.getElementById("pelTotalName").textContent=playerMode?(t.pelPlayer||"Pelican"):(data.teamNames?.pel||"Pelican");
- document.getElementById("lambTotalValue").textContent=String(legsMode?(t.lambLegsWon??0):(t.lambTotal??0));
- document.getElementById("pelTotalValue").textContent=String(legsMode?(t.pelLegsWon??0):(t.pelTotal??0));
+ document.getElementById("lambTotalValue").textContent=mp?.enabled?(mp.format==="sets"?String(mp.lambSets||0)+" ("+String(mp.lambLegs||0)+")":String(mp.lambLegs||0)):String(legsMode?(t.lambLegsWon??0):(t.lambTotal??0));
+ document.getElementById("pelTotalValue").textContent=mp?.enabled?(mp.format==="sets"?String(mp.pelSets||0)+" ("+String(mp.pelLegs||0)+")":String(mp.pelLegs||0)):String(legsMode?(t.pelLegsWon??0):(t.pelTotal??0));
 }
 function renderRivalsHome(data){
  const home=document.getElementById("rivalsHome");
