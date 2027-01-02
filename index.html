@@ -2048,6 +2048,15 @@
           <option value="301">301</option>
           <option value="701">701</option>
         </select>
+        <div class="card" style="margin:10px 0;padding:12px;background:#101722;">
+          <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700;"><input type="checkbox" id="singlesMatchplayEnabled" style="width:18px;height:18px;margin:0;"> Enable Matchplay</label>
+          <div id="singlesMatchplayOptions" class="hidden" style="margin-top:10px;">
+            <label>Match format</label><select id="singlesMatchplayFormat"><option value="legs">Leg Play</option><option value="sets">Set Play</option></select>
+            <div id="singlesLegPlayOptions"><label>First to how many legs?</label><select id="singlesLegsToWin"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>15</option><option>18</option></select></div>
+            <div id="singlesSetPlayOptions" class="hidden"><label>First to how many sets?</label><select id="singlesSetsToWin"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select><label>Legs per set (first to)</label><select id="singlesLegsPerSet"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--text);"><input type="checkbox" id="singlesWinByTwo" style="width:18px;height:18px;margin:0;"> Win by 2 clear legs</label>
+          </div>
+        </div>
         <label style="margin-top:8px;">Who throws first?</label>
         <div class="starter-choice">
           <button type="button" class="btn btn-secondary" id="singlesStartP1" style="flex:1;outline:2px solid var(--accent);">Player 1 first</button>
@@ -2081,6 +2090,15 @@
           <option value="301">301</option>
           <option value="701">701</option>
         </select>
+        <div class="card" style="margin:10px 0;padding:12px;background:#101722;">
+          <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700;"><input type="checkbox" id="doublesMatchplayEnabled" style="width:18px;height:18px;margin:0;"> Enable Matchplay</label>
+          <div id="doublesMatchplayOptions" class="hidden" style="margin-top:10px;">
+            <label>Match format</label><select id="doublesMatchplayFormat"><option value="legs">Leg Play</option><option value="sets">Set Play</option></select>
+            <div id="doublesLegPlayOptions"><label>First to how many legs?</label><select id="doublesLegsToWin"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>15</option><option>18</option></select></div>
+            <div id="doublesSetPlayOptions" class="hidden"><label>First to how many sets?</label><select id="doublesSetsToWin"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select><label>Legs per set (first to)</label><select id="doublesLegsPerSet"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--text);"><input type="checkbox" id="doublesWinByTwo" style="width:18px;height:18px;margin:0;"> Win by 2 clear legs</label>
+          </div>
+        </div>
         <label style="margin-top:8px;">Who throws first?</label>
         <div class="starter-choice">
           <button type="button" class="btn btn-secondary" id="doublesStartA" style="flex:1;outline:2px solid var(--accent);">Pair A first</button>
@@ -4184,6 +4202,35 @@ function dartsUsedThisTurn() {
         }
       });
     });
+
+
+    // Matchplay setup controls are shared by Singles and Doubles.
+    ["singles","doubles"].forEach(kind => {
+      const enabled = document.getElementById(kind + "MatchplayEnabled");
+      const options = document.getElementById(kind + "MatchplayOptions");
+      const format = document.getElementById(kind + "MatchplayFormat");
+      const legOptions = document.getElementById(kind + "LegPlayOptions");
+      const setOptions = document.getElementById(kind + "SetPlayOptions");
+      if (enabled && options) enabled.addEventListener("change", () => options.classList.toggle("hidden", !enabled.checked));
+      if (format) format.addEventListener("change", () => {
+        const sets = format.value === "sets";
+        if (legOptions) legOptions.classList.toggle("hidden", sets);
+        if (setOptions) setOptions.classList.toggle("hidden", !sets);
+      });
+    });
+    function readMatchplaySettings(kind) {
+      const enabled = !!document.getElementById(kind + "MatchplayEnabled")?.checked;
+      if (!enabled) return null;
+      const format = document.getElementById(kind + "MatchplayFormat")?.value || "legs";
+      return {
+        enabled: true,
+        format,
+        legsToWin: Number(document.getElementById(kind + "LegsToWin")?.value || 5),
+        setsToWin: Number(document.getElementById(kind + "SetsToWin")?.value || 3),
+        legsPerSet: Number(document.getElementById(kind + "LegsPerSet")?.value || 3),
+        winByTwo: !!document.getElementById(kind + "WinByTwo")?.checked
+      };
+    }
 
     let singlesStarter = 0;
     const sStart1 = document.getElementById("singlesStartP1");
