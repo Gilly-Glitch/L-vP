@@ -2416,6 +2416,7 @@
           game: state.game,
           killerGame: state.killerGame,
           matchplay: state.matchplay,
+          singlesLeg: state.singlesLeg,
           pendingStarter: typeof pendingStarter === "number" ? pendingStarter : 0,
           savedAt: Date.now()
         };
@@ -2568,6 +2569,7 @@
         state.game = data.game || null;
         state.killerGame = data.killerGame || null;
         state.matchplay = data.matchplay || null;
+        if (Number.isFinite(Number(data.singlesLeg)) && Number(data.singlesLeg) > 0) state.singlesLeg = Number(data.singlesLeg);
         if (typeof data.pendingStarter === "number") pendingStarter = data.pendingStarter;
         return true;
       } catch (e) {
@@ -2912,7 +2914,9 @@
         // Matchplay legs alternate the throw automatically. Do not show the
         // normal starter prompt on later legs, as it would overwrite the
         // pending starter saved when the previous leg finished.
-        const continuingMatchplay = !!(state.matchplay?.enabled && Number(state.singlesLeg || 1) > 1);
+        const mp = state.matchplay;
+        const completedMatchplayLegs = mp ? Number(mp.lambLegs || 0) + Number(mp.pelLegs || 0) + (Number(mp.lambSets || 0) + Number(mp.pelSets || 0)) * Number(mp.legsPerSet || 0) : 0;
+        const continuingMatchplay = !!(mp?.enabled && (Number(state.singlesLeg || 1) > 1 || completedMatchplayLegs > 0));
         if (!continuingMatchplay) {
           if (state.appMode === "singles" || state.appMode === "doubles") {
             const p1 = (m.lambPlayers || []).join(" & ") || "Pair A";
