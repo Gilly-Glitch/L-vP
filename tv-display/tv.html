@@ -336,7 +336,15 @@ function render(data){
  document.getElementById("matchTitle").textContent=m.label||m.name||"Live Match";
  setScore("lambScore","lamb",getScore(m,"lamb"));setScore("pelScore","pel",getScore(m,"pel"));
  document.getElementById("lambPlayer").textContent=m.lambPlayer||m.currentLambPlayer||"";document.getElementById("pelPlayer").textContent=m.pelPlayer||m.currentPelPlayer||"";
- document.getElementById("legInfo").textContent=[m.round?"Round "+m.round:"",m.leg?"Leg "+m.leg:""].filter(Boolean).join(" · ");
+ const mp=m.matchplay;
+ if(mp?.enabled){
+  const format=mp.format==="sets"?"SET PLAY":"LEG PLAY";
+  const progress=mp.format==="sets"?"SETS "+(mp.lambSets||0)+"–"+(mp.pelSets||0)+"  ·  SET "+(mp.currentSet||1)+"  ·  LEGS "+(mp.lambLegs||0)+"–"+(mp.pelLegs||0):"LEGS "+(mp.lambLegs||0)+"–"+(mp.pelLegs||0);
+  document.getElementById("matchTitle").textContent="MATCHPLAY · "+format;
+  document.getElementById("legInfo").textContent=progress;
+ }else{
+  document.getElementById("legInfo").textContent=[m.round?"Round "+m.round:"",m.leg?"Leg "+m.leg:""].filter(Boolean).join(" · ");
+ }
  const lambTeam=document.getElementById("lambTeam"),pelTeam=document.getElementById("pelTeam");
  const activeLamb=!!m.currentPlayer&&(m.currentPlayer===m.lambPlayer||m.currentPlayer===m.currentLambPlayer);
  const activePel=!!m.currentPlayer&&(m.currentPlayer===m.pelPlayer||m.currentPlayer===m.currentPelPlayer);
