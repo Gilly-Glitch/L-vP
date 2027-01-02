@@ -3290,8 +3290,9 @@
     function registerBust() {
       const g = state.game;
       const side = g.sides[g.currentSide];
-      side.dartsThrown = (side.dartsThrown || 0) + dartsUsedThisTurn();
-      g.history.push({ type: "bust", side: side.name });
+      const darts = dartsUsedThisTurn();
+      side.dartsThrown = (side.dartsThrown || 0) + darts;
+      g.history.push({ type: "bust", side: side.name, darts });
       g.currentSide = 1 - g.currentSide;
       g.input = "";
       updatePlayUI();
@@ -3333,14 +3334,24 @@
           const scoreEntry = g.history.pop();
           if (scoreEntry.type === "score") {
             const s = g.sides.find(x => x.name === scoreEntry.side);
-            if (s) s.score = scoreEntry.remaining + scoreEntry.value;
+            if (s) {
+              s.score = scoreEntry.remaining + scoreEntry.value;
+              s.pointsScored = Math.max(0, (s.pointsScored || 0) - scoreEntry.value);
+              s.dartsThrown = Math.max(0, (s.dartsThrown || 0) - (scoreEntry.darts || 0));
+            }
           }
         }
       } else if (last.type === "score") {
         const s = g.sides.find(x => x.name === last.side);
-        if (s) s.score = last.remaining + last.value;
+        if (s) {
+          s.score = last.remaining + last.value;
+          s.pointsScored = Math.max(0, (s.pointsScored || 0) - last.value);
+          s.dartsThrown = Math.max(0, (s.dartsThrown || 0) - (last.darts || 0));
+        }
+      } else if (last.type === "bust") {
+        const s = g.sides.find(x => x.name === last.side);
+        if (s && last.darts) s.dartsThrown = Math.max(0, (s.dartsThrown || 0) - last.darts);
       }
-      // bust: just remove
 
       // set current side to the one that just acted
       if (last.side) {
