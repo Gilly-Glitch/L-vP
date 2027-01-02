@@ -2909,14 +2909,20 @@
       }
       // If already has players assigned (ready), ask who starts then play
       if (m.status === "ready" && m.lambPlayers.length && m.pelPlayers.length) {
-        if (state.appMode === "singles" || state.appMode === "doubles") {
-          const p1 = (m.lambPlayers || []).join(" & ") || "Pair A";
-          const p2 = (m.pelPlayers || []).join(" & ") || "Pair B";
-          const p1First = confirm("Who throws first?\n\nOK = " + p1 + " first\nCancel = " + p2 + " first");
-          pendingStarter = p1First ? 0 : 1;
-        } else {
-          const lambFirst = confirm("Who throws first?\n\nOK = " + teamLamb() + " first\nCancel = " + teamPel() + " first");
-          pendingStarter = lambFirst ? 0 : 1;
+        // Matchplay legs alternate the throw automatically. Do not show the
+        // normal starter prompt on later legs, as it would overwrite the
+        // pending starter saved when the previous leg finished.
+        const continuingMatchplay = !!(state.matchplay?.enabled && Number(state.singlesLeg || 1) > 1);
+        if (!continuingMatchplay) {
+          if (state.appMode === "singles" || state.appMode === "doubles") {
+            const p1 = (m.lambPlayers || []).join(" & ") || "Pair A";
+            const p2 = (m.pelPlayers || []).join(" & ") || "Pair B";
+            const p1First = confirm("Who throws first?\n\nOK = " + p1 + " first\nCancel = " + p2 + " first");
+            pendingStarter = p1First ? 0 : 1;
+          } else {
+            const lambFirst = confirm("Who throws first?\n\nOK = " + teamLamb() + " first\nCancel = " + teamPel() + " first");
+            pendingStarter = lambFirst ? 0 : 1;
+          }
         }
         startPlay(m);
         return;
