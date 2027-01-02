@@ -2388,6 +2388,7 @@
       singlesStarter: 0,
       singlesLeg: 1,
       singlesScoreType: 501,
+      matchplay: null,
       lastSpokenCheckout: null,
       voiceEnabled: true,
       teamNames: { lamb: "Lambwath", pel: "Pelican" },
@@ -2414,6 +2415,7 @@
           currentMatchId: state.currentMatchId,
           game: state.game,
           killerGame: state.killerGame,
+          matchplay: state.matchplay,
           savedAt: Date.now()
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -2561,6 +2563,7 @@
         state.currentMatchId = data.currentMatchId || null;
         state.game = data.game || null;
         state.killerGame = data.killerGame || null;
+        state.matchplay = data.matchplay || null;
         return true;
       } catch (e) {
         console.warn("Could not load state", e);
@@ -3191,16 +3194,42 @@
           lamb: threeDartAvg(g.sides[0]),
           pel: threeDartAvg(g.sides[1])
         };
-        // Singles / Doubles: prepare next unlimited leg
-        if (state.appMode === "singles" || state.appMode === "doubles") {
+        // Matchplay tracks legs and sets across successive 501 games.
+        let matchplayLegWinner = false;
+        let matchplaySetWinner = false;
+        let matchplayMatchWinner = false;
+        if (state.matchplay?.enabled && (state.appMode === "singles" || state.appMode === "doubles")) {
+          const mp = state.matchplay;
+          const key = side.id === "lamb" ? "lambLegs" : "pelLegs";
+          mp[key] = Number(mp[key] || 0) + 1;
+          const otherLegs = Number(mp[side.id === "lamb" ? "pelLegs" : "lambLegs"] || 0);
+          const legTarget = mp.format === "sets" ? mp.legsPerSet : mp.legsToWin;
+          const legGap = mp[key] - otherLegs;
+          const reachedLegTarget = mp[key] >= legTarget && (!mp.winByTwo || legGap >= 2);
+          if (mp.format === "sets" && reachedLegTarget) {
+            matchplaySetWinner = true;
+            const setKey = side.id === "lamb" ? "lambSets" : "pelSets";
+            mp[setKey] = Number(mp[setKey] || 0) + 1;
+            mp.lambLegs = 0; mp.pelLegs = 0;
+            mp.currentSet = Number(mp.currentSet || 1) + 1;
+            matchplayMatchWinner = mp[setKey] >= mp.setsToWin;
+          } else if (mp.format === "legs") {
+            matchplayMatchWinner = reachedLegTarget;
+          }
+          matchplayLegWinner = true;
+        }
+        const matchplayActive = !!state.matchplay?.enabled && (state.appMode === "singles" || state.appMode === "doubles");
+        const continueMatchplay = matchplayActive && !matchplayMatchWinner;
+        if ((state.appMode === "singles" || state.appMode === "doubles") && (!matchplayActive || continueMatchplay)) {
           state.singlesLeg = (state.singlesLeg || 1) + 1;
           const sc = state.singlesScoreType || m.startScore || 501;
           const isD = state.appMode === "doubles";
+          const mpLabel = matchplayActive ? (state.matchplay.format === "sets" ? "Set " + state.matchplay.currentSet + " · Leg " + (state.matchplay.lambLegs + state.matchplay.pelLegs + 1) : "Leg " + state.singlesLeg) : "Leg " + state.singlesLeg;
           state.matches.push({
             id: (isD ? "doubles-leg-" : "singles-leg-") + state.singlesLeg,
             round: 1,
             type: isD ? "doubles" : "singles",
-            label: "Leg " + state.singlesLeg + " · " + sc,
+            label: mpLabel + " · " + sc,
             startScore: sc,
             requiredPlayers: isD ? 2 : 1,
             status: "ready",
@@ -3214,11 +3243,14 @@
 
         const avg = threeDartAvg(side);
         const avgText = avg != null ? avg.toFixed(1) : "—";
-        document.getElementById("gameWinnerText").textContent = String(side.name || "").toUpperCase() + " WINS!";
+        const winnerHeading = matchplayActive ? (matchplayMatchWinner ? "MATCH WON!" : matchplaySetWinner ? "SET WON!" : "LEG WON!") : "WINS!";
+        document.getElementById("gameWinnerText").textContent = matchplayActive ? (matchplayMatchWinner ? String(side.name || "").toUpperCase() + " WINS THE MATCH!" : String(side.name || "").toUpperCase() + " — " + winnerHeading) : String(side.name || "").toUpperCase() + " WINS!";
         triggerWinnerCelebration(side.name);
+        const mpScore = state.matchplay;
+        const mpSummary = matchplayActive ? (mpScore.format === "sets" ? "Sets " + mpScore.lambSets + "–" + mpScore.pelSets + " · Legs " + mpScore.lambLegs + "–" + mpScore.pelLegs : "Legs " + mpScore.lambLegs + "–" + mpScore.pelLegs) : "";
         document.getElementById("gameWinnerSub").textContent =
           "3-dart average: " + avgText +
-          (state.appMode === "singles" ? "" : (" · Game point for " + (side.id === "lamb" ? teamLamb() : teamPel())));
+          (matchplayActive ? " · " + mpSummary : (state.appMode === "singles" ? "" : (" · Game point for " + (side.id === "lamb" ? teamLamb() : teamPel()))));
         if (typeof speakGameShot === "function") speakGameShot(side.name);
         document.getElementById("gameWinner").classList.remove("hidden");
         document.getElementById("playArea").classList.add("hidden");
@@ -4270,6 +4302,8 @@ function dartsUsedThisTurn() {
       }];
       pendingStarter = singlesStarter;
       state.appMode = "singles";
+      state.matchplay = readMatchplaySettings("singles");
+      if (state.matchplay) Object.assign(state.matchplay, { lambLegs: 0, pelLegs: 0, lambSets: 0, pelSets: 0, currentSet: 1 });
 
       // Remove team branding for singles
       const title = document.getElementById("appTitle");
@@ -4330,6 +4364,8 @@ function dartsUsedThisTurn() {
       }];
       pendingStarter = doublesStarter;
       state.appMode = "doubles";
+      state.matchplay = readMatchplaySettings("doubles");
+      if (state.matchplay) Object.assign(state.matchplay, { lambLegs: 0, pelLegs: 0, lambSets: 0, pelSets: 0, currentSet: 1 });
 
       const title = document.getElementById("appTitle");
       if (title) title.textContent = nameA + " vs " + nameB;
