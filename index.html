@@ -2956,11 +2956,12 @@
 
       matchScreen.classList.add("hidden");
       assignScreen.classList.remove("hidden");
-      pendingStarter = 0;
+      const continuingMatchplay = !!(state.matchplay?.enabled && Number(state.singlesLeg || 1) > 1);
+      if (!continuingMatchplay) pendingStarter = 0;
       const sl = document.getElementById("startLambBtn");
       const sp = document.getElementById("startPelBtn");
-      if (sl) sl.style.outline = "2px solid var(--accent)";
-      if (sp) sp.style.outline = "none";
+      if (sl) sl.style.outline = pendingStarter === 0 ? "2px solid var(--accent)" : "none";
+      if (sp) sp.style.outline = pendingStarter === 1 ? "2px solid var(--accent)" : "none";
     }
 
     function renderChips(containerId, allPlayers, selected, team) {
