@@ -3212,8 +3212,8 @@
             const setKey = side.id === "lamb" ? "lambSets" : "pelSets";
             mp[setKey] = Number(mp[setKey] || 0) + 1;
             mp.lambLegs = 0; mp.pelLegs = 0;
-            mp.currentSet = Number(mp.currentSet || 1) + 1;
             matchplayMatchWinner = mp[setKey] >= mp.setsToWin;
+            if (!matchplayMatchWinner) mp.currentSet = Number(mp.currentSet || 1) + 1;
           } else if (mp.format === "legs") {
             matchplayMatchWinner = reachedLegTarget;
           }
@@ -4206,6 +4206,7 @@ function dartsUsedThisTurn() {
         document.querySelectorAll(".app-mode-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.appMode = btn.dataset.appmode;
+        if (state.appMode !== "singles" && state.appMode !== "doubles") state.matchplay = null;
         const rivals = document.getElementById("rivalsSetup");
         const singles = document.getElementById("singlesSetup");
         const doubles = document.getElementById("doublesSetup");
