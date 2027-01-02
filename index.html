@@ -3183,7 +3183,7 @@
       if (remaining === 0) {
         // This side wins the game
         g.over = true;
-        g.history.push({ type: "win", side: side.name });
+        g.history.push({ type: "win", side: side.name, matchplayBefore: state.matchplay ? { ...state.matchplay } : null, singlesLegBefore: state.singlesLeg || 1 });
         const m = state.matches.find(x => x.id === g.matchId);
         m.status = "completed";
         m.winner = side.id;
@@ -3296,6 +3296,17 @@
 
       const last = g.history.pop();
       if (last.type === "win") {
+        // Restore Matchplay counters and remove the queued next leg when undoing a checkout.
+        if (last.matchplayBefore) state.matchplay = { ...last.matchplayBefore };
+        if (last.singlesLegBefore != null) {
+          state.singlesLeg = last.singlesLegBefore;
+          const prefix = state.appMode === "doubles" ? "doubles-leg-" : "singles-leg-";
+          state.matches = state.matches.filter(item => {
+            if (!item.id || !item.id.startsWith(prefix)) return true;
+            const legNumber = Number(item.id.slice(prefix.length));
+            return !Number.isFinite(legNumber) || legNumber <= last.singlesLegBefore;
+          });
+        }
         // already handled, also need the score entry
         if (g.history.length) {
           const scoreEntry = g.history.pop();
